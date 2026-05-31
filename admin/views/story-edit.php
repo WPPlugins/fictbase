@@ -1,0 +1,237 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) exit;
+if ( ! current_user_can( 'edit_posts' ) ) wp_die( esc_html__( 'Access denied.', 'fictbase' ) );
+
+$is_new       = empty( $story );
+$page_title   = $is_new ? __( 'Add New Story', 'fictbase' ) : __( 'Edit Story', 'fictbase' );
+$back_url     = admin_url( 'admin.php?page=fictbase' );
+$chapters_url = $is_new ? '' : admin_url( 'admin.php?page=fictbase&action=chapters&story_id=' . $story->id );
+
+$genres = [ 'Fantasy', 'Romance', 'Sci-Fi', 'Horror', 'Mystery', 'Thriller', 'Historical Fiction', 'Literary Fiction', 'Adventure', 'Other' ];
+$genre_icons = [ 'Fantasy' => '🧙', 'Romance' => '💕', 'Sci-Fi' => '🚀', 'Horror' => '👻', 'Mystery' => '🔍', 'Thriller' => '⚡', 'Historical Fiction' => '🏛️', 'Literary Fiction' => '📖', 'Adventure' => '🗺️', 'Other' => '✨' ];
+
+$saved = isset( $_GET['fb_saved'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+$error = isset( $_GET['fb_error'] ) ? sanitize_key( $_GET['fb_error'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+
+$cur_title  = $is_new ? '' : esc_attr( $story->title );
+$cur_cover  = $is_new ? '' : esc_url( $story->cover_image_url );
+$cur_genre  = $is_new ? '' : $story->genre;
+$cur_status = $is_new ? 'draft' : $story->story_status;
+
+$statuses = [
+	'draft'     => [ 'label' => __( 'Draft',     'fictbase' ), 'icon' => '✏️',  'desc' => __( 'Only you can see it',         'fictbase' ), 'color' => '#6b7280', 'bg' => '#f3f4f6' ],
+	'ongoing'   => [ 'label' => __( 'Ongoing',   'fictbase' ), 'icon' => '🟢', 'desc' => __( 'Actively publishing chapters', 'fictbase' ), 'color' => '#16a34a', 'bg' => '#f0fdf4' ],
+	'completed' => [ 'label' => __( 'Completed', 'fictbase' ), 'icon' => '🏁', 'desc' => __( 'Story is fully written',       'fictbase' ), 'color' => '#2563eb', 'bg' => '#eff6ff' ],
+	'hiatus'    => [ 'label' => __( 'Hiatus',    'fictbase' ), 'icon' => '⏸️',  'desc' => __( 'Temporarily paused',          'fictbase' ), 'color' => '#d97706', 'bg' => '#fffbeb' ],
+];
+?>
+<div class="wrap">
+<h1 style="display:flex;align-items:center;gap:12px">
+	<?php echo esc_html( $page_title ); ?>
+	<?php if ( ! $is_new ) : ?>
+		<a href="<?php echo esc_url( $chapters_url ); ?>" class="page-title-action" style="font-size:13px"><?php echo esc_html__( 'Manage Chapters →', 'fictbase' ); ?></a>
+		<a href="<?php echo esc_url( home_url( '/story/' . $story->slug . '/' ) ); ?>" target="_blank" rel="noopener" class="page-title-action" style="font-size:13px">👁 <?php echo esc_html__( 'Preview Story ↗', 'fictbase' ); ?></a>
+	<?php endif; ?>
+</h1>
+<?php if ( $saved ) : ?>
+<div class="fb-notice fb-notice-success">
+	<span>✅</span> <?php echo esc_html__( 'Story saved successfully!', 'fictbase' ); ?>
+</div>
+<?php endif; ?>
+<?php if ( $error === 'title_required' ) : ?>
+<div class="fb-notice fb-notice-error">
+	<span>⚠️</span> <?php echo esc_html__( 'Please enter a story title before saving.', 'fictbase' ); ?>
+</div>
+<?php endif; ?>
+
+<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" id="fb-story-form">
+<input type="hidden" name="action"   value="fictbase_save_story">
+<input type="hidden" name="story_id" value="<?php echo $is_new ? '' : absint( $story->id ); ?>">
+<?php wp_nonce_field( 'fictbase_story_nonce' ); ?>
+
+<div class="fb-story-wrap">
+	<!-- Completion progress (JS-driven) -->
+	<div class="fb-progress-wrap">
+		<div class="fb-progress-label">
+			<span><?php echo esc_html__( 'Story setup progress', 'fictbase' ); ?></span>
+			<span id="fb-progress-pct">0%</span>
+		</div>
+		<div class="fb-progress-bar"><div class="fb-progress-fill" id="fb-progress-fill" style="width:0%"></div></div>
+	</div>
+
+	<div class="fb-story-layout">
+
+		<!-- ── Left column ── -->
+		<div>
+
+			<!-- Title -->
+			<div class="fb-card">
+				<p class="fb-card-title"><?php echo esc_html__( '📝 Story Details', 'fictbase' ); ?></p>
+
+				<div class="fb-field">
+					<label class="fb-label" for="fb-title">
+						<?php echo esc_html__( 'Story Title', 'fictbase' ); ?><span class="req">*</span>
+					</label>
+					<input type="text" id="fb-title" name="title" class="fb-input"
+						value="<?php echo esc_attr( $cur_title ); ?>"
+						placeholder="<?php echo esc_attr__( 'e.g. The Last Kingdom of Aethon…', 'fictbase' ); ?>"
+						maxlength="160" required>
+					<span class="fb-char-count"><span id="fb-title-count"><?php echo absint( strlen( $cur_title ) ); ?></span>/160</span>
+					<p class="fb-hint"><?php echo esc_html__( 'Make it memorable. This is the first thing readers see — a strong title earns the click.', 'fictbase' ); ?></p>
+				</div>
+
+				<div class="fb-field">
+					<label class="fb-label" for="fb_description">
+						<?php echo esc_html__( 'Description / Blurb', 'fictbase' ); ?>
+					</label>
+					<p class="fb-hint" style="margin-bottom:10px"><?php echo esc_html__( 'Hook readers in 2–3 sentences. Think of the back-of-book blurb — hint at conflict, intrigue, or emotion without spoiling.', 'fictbase' ); ?></p>
+					<?php
+					wp_editor(
+						$is_new ? '' : wp_kses_post( $story->description ),
+						'fb_description',
+						[
+							'textarea_name' => 'description',
+							'textarea_rows' => 7,
+							'media_buttons' => false,
+							'teeny'         => true,
+						]
+					);
+					?>
+				</div>
+			</div>
+
+			<!-- Genre -->
+			<div class="fb-card">
+				<p class="fb-card-title"><?php echo esc_html__( '🎭 Genre', 'fictbase' ); ?></p>
+				<p class="fb-hint" style="margin:-8px 0 16px"><?php echo esc_html__( 'Pick the genre that best fits your story. Readers use this to discover work they love.', 'fictbase' ); ?></p>
+				<div class="fb-genre-grid">
+					<?php foreach ( $genres as $g ) :
+						$icon = $genre_icons[ $g ] ?? '📚';
+					?>
+					<div class="fb-genre-item">
+						<input type="radio" id="fb-genre-<?php echo esc_attr( sanitize_title( $g ) ); ?>"
+							name="genre" value="<?php echo esc_attr( $g ); ?>"
+							<?php checked( $cur_genre, $g ); ?>>
+						<label class="fb-genre-label" for="fb-genre-<?php echo esc_attr( sanitize_title( $g ) ); ?>">
+							<span class="icon"><?php echo esc_html( $icon ); ?></span>
+							<?php echo esc_html( $g ); ?>
+						</label>
+					</div>
+					<?php endforeach; ?>
+				</div>
+			</div>
+
+			<!-- Status -->
+			<div class="fb-card">
+				<p class="fb-card-title"><?php echo esc_html__( '📡 Publication Status', 'fictbase' ); ?></p>
+				<p class="fb-hint" style="margin:-8px 0 16px"><?php echo esc_html__( 'Let readers know where you are in the writing journey.', 'fictbase' ); ?></p>
+				<div class="fb-status-grid">
+					<?php foreach ( $statuses as $val => $info ) : ?>
+					<div class="fb-status-item">
+						<input type="radio" id="fb-status-<?php echo esc_attr( $val ); ?>"
+							name="story_status" value="<?php echo esc_attr( $val ); ?>"
+							<?php checked( $cur_status, $val ); ?>>
+						<label class="fb-status-label" for="fb-status-<?php echo esc_attr( $val ); ?>"
+							style="<?php selected( $cur_status, $val ) ? print( 'border-color:' . esc_attr( $info['color'] ) . ';background:' . esc_attr( $info['bg'] ) . ';' ) : ''; ?>">
+							<span class="fb-status-icon"><?php echo esc_html( $info['icon'] ); ?></span>
+							<span class="fb-status-text">
+								<strong><?php echo esc_html( $info['label'] ); ?></strong>
+								<span><?php echo esc_html( $info['desc'] ); ?></span>
+							</span>
+						</label>
+					</div>
+					<?php endforeach; ?>
+				</div>
+			</div>
+
+			<!-- Submit -->
+			<div class="fb-card" style="padding:20px 28px">
+				<div class="fb-submit-area">
+					<button type="submit" class="fb-btn-primary">
+						<span><?php echo $is_new ? '🚀' : '💾'; ?></span>
+						<?php echo esc_html( $is_new ? __( 'Create Story', 'fictbase' ) : __( 'Save Changes', 'fictbase' ) ); ?>
+					</button>
+					<a href="<?php echo esc_url( $back_url ); ?>" class="fb-btn-secondary">
+						<?php echo esc_html__( '← Back to Stories', 'fictbase' ); ?>
+					</a>
+					<?php if ( ! $is_new ) : ?>
+					<a href="<?php echo esc_url( $chapters_url ); ?>" class="fb-chapters-btn">
+						📚 <?php echo esc_html__( 'Manage Chapters', 'fictbase' ); ?>
+					</a>
+					<a href="<?php echo esc_url( home_url( '/story/' . $story->slug . '/' ) ); ?>" target="_blank" rel="noopener"
+						class="fb-chapters-btn" style="border-color:#71717a;color:#71717a">
+						👁 <?php echo esc_html__( 'Preview', 'fictbase' ); ?>
+					</a>
+					<?php endif; ?>
+				</div>
+			</div>
+		</div><!-- /left -->
+
+		<!-- ── Right column (sidebar) ── -->
+		<div>
+
+			<!-- Cover image -->
+			<div class="fb-card">
+				<p class="fb-card-title"><?php echo esc_html__( '🖼️ Cover Image', 'fictbase' ); ?></p>
+				<div class="fb-cover-drop <?php echo $cur_cover ? 'has-image' : ''; ?>" id="fb-cover-drop">
+					<?php if ( $cur_cover ) : ?>
+						<img src="<?php echo esc_url( $cur_cover ); ?>" id="fb-cover-preview" alt="">
+					<?php else : ?>
+						<div class="fb-cover-placeholder" id="fb-cover-placeholder">
+							<span>🖼️</span>
+							<p><?php echo esc_html__( 'No cover yet', 'fictbase' ); ?></p>
+							<p style="font-size:11px;margin-top:4px;color:#c4c4c4"><?php echo esc_html__( 'Recommended: 400 × 600 px', 'fictbase' ); ?></p>
+						</div>
+						<img src="" id="fb-cover-preview" alt="" style="display:none;width:100%;height:200px;object-fit:cover">
+					<?php endif; ?>
+				</div>
+				<input type="url" id="fb-cover" name="cover_image_url"
+					value="<?php echo esc_attr( $cur_cover ); ?>"
+					placeholder="https://…" class="fb-input" style="margin-top:10px;font-size:12px">
+				<div class="fb-cover-actions">
+					<button type="button" class="fb-cover-btn primary fb-media-picker" data-target="fb-cover">
+						📁 <?php echo esc_html__( 'Choose from Media', 'fictbase' ); ?>
+					</button>
+				</div>
+				<p class="fb-hint" style="margin-top:10px"><?php echo esc_html__( 'A great cover is the #1 factor in whether someone clicks your story. Use a portrait image with a clear focal point.', 'fictbase' ); ?></p>
+			</div>
+
+			<!-- Tips -->
+			<div class="fb-card">
+				<p class="fb-card-title"><?php echo esc_html__( '💡 Writing Tips', 'fictbase' ); ?></p>
+				<div class="fb-tip">
+					<span class="fb-tip-icon">✍️</span>
+					<div class="fb-tip-text">
+						<strong><?php echo esc_html__( 'Title first, genre second', 'fictbase' ); ?></strong>
+						<?php echo esc_html__( 'Write the title that excites you, then pick the genre that fits — not the other way around.', 'fictbase' ); ?>
+					</div>
+				</div>
+				<div class="fb-tip">
+					<span class="fb-tip-icon">🪝</span>
+					<div class="fb-tip-text">
+						<strong><?php echo esc_html__( 'The blurb is a hook, not a summary', 'fictbase' ); ?></strong>
+						<?php echo esc_html__( 'End your description on a question or tension. Give readers a reason to click Chapter 1.', 'fictbase' ); ?>
+					</div>
+				</div>
+				<div class="fb-tip">
+					<span class="fb-tip-icon">🟢</span>
+					<div class="fb-tip-text">
+						<strong><?php echo esc_html__( 'Start as "Ongoing"', 'fictbase' ); ?></strong>
+						<?php echo esc_html__( 'Readers follow ongoing stories more than completed ones — they want the journey, not just the destination.', 'fictbase' ); ?>
+					</div>
+				</div>
+				<div class="fb-tip">
+					<span class="fb-tip-icon">📅</span>
+					<div class="fb-tip-text">
+						<strong><?php echo esc_html__( 'Publish on a schedule', 'fictbase' ); ?></strong>
+						<?php echo esc_html__( 'Even one chapter a week builds a loyal audience. Use Pro drip scheduling to automate releases.', 'fictbase' ); ?>
+					</div>
+				</div>
+			</div>
+
+		</div><!-- /sidebar -->
+
+	</div><!-- /layout -->
+</div><!-- /wrap -->
+</form>
+</div>

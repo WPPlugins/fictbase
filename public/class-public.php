@@ -1,0 +1,197 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) exit;
+
+class Fictbase_Public {
+
+	private bool $assets_enqueued = false;
+
+	public function init() {
+		add_shortcode( 'fictbase_list',     [ $this, 'shortcode_list'     ] );
+		add_shortcode( 'fictbase_story',    [ $this, 'shortcode_story'    ] );
+		add_shortcode( 'fictbase_chapters', [ $this, 'shortcode_chapters' ] );
+		add_shortcode( 'fictbase_login',    [ $this, 'shortcode_login'    ] );
+		add_action( 'template_redirect', [ $this, 'handle_reader_template' ] );
+	}
+
+	// -------------------------------------------------------------------------
+	// Shortcodes
+	// -------------------------------------------------------------------------
+
+	public function shortcode_list( array|string $atts ) {
+		$this->enqueue_assets_once();
+		ob_start();
+		include FICTBASE_PLUGIN_DIR . 'public/views/story-archive.php';
+		return ob_get_clean();
+	}
+
+	public function shortcode_story( array|string $atts ) {
+		$atts     = shortcode_atts( [ 'id' => 0 ], $atts, 'fictbase_story' );
+		$story_id = absint( $atts['id'] );
+		$story    = $story_id ? Fictbase_Story::get_by_id( $story_id ) : null;
+		$this->enqueue_assets_once();
+		// bookmark data injected by Pro plugin via 'fictbase_story_bookmark' filter
+		$bookmark = apply_filters( 'fictbase_story_bookmark', null, $story );
+		ob_start();
+		include FICTBASE_PLUGIN_DIR . 'public/views/story-single.php';
+		return ob_get_clean();
+	}
+
+	public function shortcode_chapters( array|string $atts ) {
+		$atts     = shortcode_atts( [ 'story_id' => 0 ], $atts, 'fictbase_chapters' );
+		$story_id = absint( $atts['story_id'] );
+		$story    = $story_id ? Fictbase_Story::get_by_id( $story_id ) : null;
+		$this->enqueue_assets_once();
+		ob_start();
+		include FICTBASE_PLUGIN_DIR . 'public/views/chapter-list.php';
+		return ob_get_clean();
+	}
+
+	public function shortcode_login( array|string $atts ) {
+		$atts         = shortcode_atts( [ 'redirect' => '' ], $atts, 'fictbase_login' );
+		$redirect_url = $atts['redirect'] ? esc_url_raw( $atts['redirect'] ) : wp_login_url( get_permalink() );
+		$this->enqueue_assets_once();
+		ob_start();
+		include FICTBASE_PLUGIN_DIR . 'public/views/login-form.php';
+		return ob_get_clean();
+	}
+
+	// -------------------------------------------------------------------------
+	// Clean URL reader
+	// -------------------------------------------------------------------------
+
+	public function handle_reader_template() {
+		// My Bookmarks virtual page — Pro plugin hooks 'fictbase_render_bookmarks_page' to serve it.
+		if ( get_query_var( 'fictbase_bookmarks' ) ) {
+			$this->enqueue_assets_once();
+			$theme_class = $this->get_theme_class();
+			wp_add_inline_script( 'fictbase-reader', '(function(){var btn=document.getElementById("fb-bm-back");if(btn&&document.referrer&&document.referrer.indexOf(window.location.hostname)!==-1){btn.addEventListener("click",function(e){e.preventDefault();history.back();});}})();' );
+			get_header();
+			if ( Fictbase_License::is_pro_active() ) {
+				do_action( 'fictbase_render_bookmarks_page' );
+			} else {
+				echo '<main style="padding:2rem"><p>' . esc_html__( 'Bookmarks are a FICTBASE Pro feature.', 'fictbase' ) . ' '
+					. '<a href="' . esc_url( admin_url( 'admin.php?page=fictbase-license' ) ) . '">'
+					. esc_html__( 'Activate Pro →', 'fictbase' ) . '</a></p></main>';
+			}
+			get_footer();
+			exit;
+		}
+
+		// Stories listing virtual page
+		if ( get_query_var( 'fictbase_stories' ) ) {
+			$this->enqueue_assets_once();
+			$per_page = 12;
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$genre  = isset( $_GET['genre']  ) ? sanitize_text_field( wp_unslash( $_GET['genre']  ) ) : '';
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$status = isset( $_GET['status'] ) ? sanitize_text_field( wp_unslash( $_GET['status'] ) ) : '';
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$paged  = max( 1, absint( $_GET['paged'] ?? 1 ) );
+			$offset  = ( $paged - 1 ) * $per_page;
+			$stories = Fictbase_Story::get_all( [ 'genre' => $genre, 'status' => $status, 'limit' => $per_page, 'offset' => $offset ] );
+			$total   = Fictbase_Story::get_count( [ 'genre' => $genre, 'status' => $status ] );
+			$genres  = Fictbase_Story::get_genres();
+			$pages   = (int) ceil( $total / $per_page );
+			$theme_class = $this->get_theme_class();
+			get_header();
+			include FICTBASE_PLUGIN_DIR . 'public/views/stories-archive.php';
+			get_footer();
+			exit;
+		}
+
+		$story_slug  = get_query_var( 'fictbase_story' );
+		$chapter_num = get_query_var( 'fictbase_chapter' );
+
+		if ( ! $story_slug ) {
+			return;
+		}
+
+		$story = Fictbase_Story::get_by_slug( $story_slug );
+		if ( ! $story ) {
+			global $wp_query;
+			$wp_query->set_404();
+			status_header( 404 );
+			return;
+		}
+
+		$this->enqueue_assets_once();
+		// bookmark data injected by Pro plugin via filter
+		$bookmark    = apply_filters( 'fictbase_story_bookmark', null, $story );
+		$theme_class = $this->get_theme_class();
+
+		if ( $chapter_num ) {
+			$chapter = Fictbase_Chapter::get_by_number( $story->id, absint( $chapter_num ) );
+			if ( ! $chapter || $chapter->chapter_status !== 'published' ) {
+				global $wp_query;
+				$wp_query->set_404();
+				status_header( 404 );
+				return;
+			}
+			Fictbase_Analytics::track_view( $chapter->id );
+			$prev = Fictbase_Chapter::get_prev( $story->id, $chapter->chapter_number );
+			$next = Fictbase_Chapter::get_next( $story->id, $chapter->chapter_number );
+			wp_add_inline_script( 'fictbase-reader', 'window.fbChapterMeta = ' . wp_json_encode( [
+				'storyId'       => absint( $story->id ),
+				'storyTitle'    => $story->title,
+				'storySlug'     => $story->slug,
+				'coverImageUrl' => $story->cover_image_url ?: '',
+				'chapterId'     => absint( $chapter->id ),
+				'chapterNumber' => absint( $chapter->chapter_number ),
+				'chapterTitle'  => $chapter->title,
+			] ) . ';', 'before' );
+			include FICTBASE_PLUGIN_DIR . 'public/views/chapter-single.php';
+		} else {
+			get_header();
+			include FICTBASE_PLUGIN_DIR . 'public/views/story-single.php';
+			get_footer();
+		}
+		exit;
+	}
+
+	private function get_theme_class(): string {
+		$settings = $this->get_settings();
+		return 'fb-theme-' . sanitize_html_class( $settings['theme'] );
+	}
+
+	// -------------------------------------------------------------------------
+	// Asset loading
+	// -------------------------------------------------------------------------
+
+	private function enqueue_assets_once() {
+		if ( $this->assets_enqueued ) return;
+		$settings = $this->get_settings();
+
+		wp_enqueue_style(  'fictbase-reader', FICTBASE_PLUGIN_URL . 'public/css/reader.css', [], FICTBASE_VERSION );
+		wp_enqueue_script( 'fictbase-reader', FICTBASE_PLUGIN_URL . 'public/js/reader.js',  [], FICTBASE_VERSION, true );
+		wp_localize_script( 'fictbase-reader', 'fictbaseData', [
+			'nonce'             => wp_create_nonce( 'wp_rest' ),
+			'apiUrl'            => rest_url( 'fictbase/v1' ),
+			'isLoggedIn'        => is_user_logged_in(),
+			'homeUrl'           => home_url(),
+			'bookmarksUrl'      => home_url( '/my-bookmarks/' ),
+			'fontSizeClass'     => 'fb-font-'  . sanitize_html_class( $settings['font_size'] ),
+			'readingWidthClass' => 'fb-width-' . sanitize_html_class( $settings['reading_width'] ),
+			'themeClass'        => 'fb-theme-' . sanitize_html_class( $settings['theme'] ),
+		] );
+
+		$theme_css = '';
+		if ( $settings['theme'] === 'dark' ) {
+			$theme_css = 'body{background:#111113;color:#f4f4f5;}';
+		} elseif ( $settings['theme'] === 'auto' ) {
+			$theme_css = '@media(prefers-color-scheme:dark){body{background:#111113;color:#f4f4f5;}}';
+		}
+		if ( $theme_css ) {
+			wp_add_inline_style( 'fictbase-reader', $theme_css );
+		}
+
+		$this->assets_enqueued = true;
+	}
+
+	private function get_settings(): array {
+		return wp_parse_args( get_option( 'fictbase_settings', [] ), [
+			'font_size'     => 'medium',
+			'reading_width' => 'medium',
+			'theme'         => 'light',
+		] );
+	}
+}

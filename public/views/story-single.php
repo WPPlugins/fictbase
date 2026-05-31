@@ -1,0 +1,146 @@
+<?php if ( ! defined( 'ABSPATH' ) ) exit;
+/**
+ * Variables provided by caller before include.
+ *
+ * @var object      $story
+ * @var object|null $bookmark
+ */
+if ( empty( $story ) ) {
+	echo '<p>' . esc_html__( 'Story not found.', 'fictbase' ) . '</p>';
+	return;
+}
+$bookmark  = isset( $bookmark ) ? $bookmark : null;
+$chapters  = Fictbase_Chapter::get_by_story( $story->id, true );
+$first_url = $chapters
+	? home_url( '/story/' . $story->slug . '/chapter/1/' )
+	: '';
+$continue_url = $bookmark
+	? home_url( '/story/' . $story->slug . '/chapter/' . $bookmark->chapter_number . '/' )
+	: '';
+
+$subscribed  = isset( $_GET['fb_subscribed'] );  // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+$sub_error   = isset( $_GET['fb_sub_error'] );   // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+$unsubbed    = isset( $_GET['fb_unsubbed'] );    // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+
+$chapter_count = count( $chapters );
+$read_time_total = 0;
+foreach ( $chapters as $ch ) {
+	$read_time_total += max( 1, (int) ceil( $ch->word_count / 200 ) );
+}
+?>
+
+<div class="fictbase-story-page <?php echo esc_attr( $theme_class ?? 'fb-theme-light' ); ?>">
+
+	<?php
+	$crumbs = [
+		[ 'label' => __( 'Home', 'fictbase' ),    'url' => home_url( '/' ) ],
+		[ 'label' => __( 'Stories', 'fictbase' ), 'url' => home_url( '/stories/' ) ],
+		[ 'label' => $story->title,               'url' => '' ],
+	];
+	include FICTBASE_PLUGIN_DIR . 'public/views/partials/breadcrumb.php';
+	?>
+
+	<!-- Hero card: cover + info -->
+	<div class="fb-story-hero">
+
+		<?php if ( $story->cover_image_url ) : ?>
+		<div class="fb-story-cover">
+			<img src="<?php echo esc_url( $story->cover_image_url ); ?>"
+				alt="<?php echo esc_attr( $story->title ); ?>">
+		</div>
+		<?php endif; ?>
+
+		<div class="fb-story-info">
+
+			<?php if ( $story->genre ) : ?>
+			<div class="fb-story-genre-row">
+				<span class="fb-badge"><?php echo esc_html( $story->genre ); ?></span>
+				<span class="fb-badge fb-badge--<?php echo esc_attr( $story->story_status ); ?>">
+					<?php echo esc_html( ucfirst( $story->story_status ) ); ?>
+				</span>
+			</div>
+			<?php endif; ?>
+
+			<h1 class="fb-story-title"><?php echo esc_html( $story->title ); ?></h1>
+
+			<div class="fb-story-stats">
+				<?php if ( $chapter_count ) : ?>
+				<span><?php
+				/* translators: %d: number of chapters in the story */
+				printf( esc_html( _n( '%d chapter', '%d chapters', absint( $chapter_count ), 'fictbase' ) ), absint( $chapter_count ) ); ?></span>
+				<?php if ( $read_time_total ) : ?>
+				<span class="fb-story-stats__sep">·</span>
+				<span><?php
+				/* translators: %d: estimated total read time in minutes */
+				printf( esc_html__( '%d min total read', 'fictbase' ), absint( $read_time_total ) ); ?></span>
+				<?php endif; ?>
+				<?php endif; ?>
+			</div>
+
+			<?php if ( $story->description ) : ?>
+			<div class="fb-story-description">
+				<?php echo wp_kses_post( $story->description ); ?>
+			</div>
+			<?php endif; ?>
+
+			<div class="fb-story-actions">
+				<?php if ( $continue_url ) : ?>
+				<a href="<?php echo esc_url( $continue_url ); ?>" class="fb-btn fb-btn--primary fb-btn--lg">
+					▶&nbsp;<?php printf(
+						/* translators: %d: chapter number to continue reading from */
+						esc_html__( 'Continue — Ch.%d', 'fictbase' ),
+						absint( $bookmark->chapter_number )
+					); ?>
+				</a>
+				<?php if ( $first_url ) : ?>
+				<a href="<?php echo esc_url( $first_url ); ?>" class="fb-btn fb-btn--outline">
+					<?php echo esc_html__( 'Start from beginning', 'fictbase' ); ?>
+				</a>
+				<?php endif; ?>
+				<?php elseif ( $first_url ) : ?>
+				<a id="fb-start-btn" href="<?php echo esc_url( $first_url ); ?>" class="fb-btn fb-btn--primary fb-btn--lg">
+					▶&nbsp;<?php echo esc_html__( 'Start Reading', 'fictbase' ); ?>
+				</a>
+				<?php endif; ?>
+				<div id="fb-ls-inject"
+					data-story-id="<?php echo absint( $story->id ); ?>"
+					data-story-slug="<?php echo esc_attr( $story->slug ); ?>"
+					style="display:none"></div>
+			</div>
+
+		</div>
+	</div><!-- /hero -->
+
+	<?php if ( $chapters ) : ?>
+	<div class="fb-chapter-section">
+		<p class="fb-chapter-section__heading"><?php echo esc_html__( 'Chapters', 'fictbase' ); ?></p>
+		<?php include FICTBASE_PLUGIN_DIR . 'public/views/chapter-list.php'; ?>
+	</div>
+	<?php endif; ?>
+
+	<!-- Email follow widget — only shown when Pro (notifications) is active -->
+	<?php if ( Fictbase_License::is_pro_active() ) : ?>
+	<div class="fb-follow-widget">
+		<?php if ( $subscribed ) : ?>
+		<p class="fb-follow-widget__success">✓ <?php echo esc_html__( "You're subscribed! We'll email you when new chapters drop.", 'fictbase' ); ?></p>
+		<?php elseif ( $unsubbed ) : ?>
+		<p class="fb-follow-widget__success"><?php echo esc_html__( "You've been unsubscribed.", 'fictbase' ); ?></p>
+		<?php else : ?>
+		<h3><?php echo esc_html__( 'Get notified when new chapters drop', 'fictbase' ); ?></h3>
+		<p class="fb-follow-widget__sub"><?php echo esc_html__( 'No spam. One email per chapter. Unsubscribe any time.', 'fictbase' ); ?></p>
+		<?php if ( $sub_error ) : ?>
+		<p class="fb-follow-widget__error"><?php echo esc_html__( 'Invalid email address. Please try again.', 'fictbase' ); ?></p>
+		<?php endif; ?>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="fb-follow-form">
+			<input type="hidden" name="action"   value="fictbase_subscribe">
+			<input type="hidden" name="story_id" value="<?php echo absint( $story->id ); ?>">
+			<?php wp_nonce_field( 'fictbase_subscribe_nonce' ); ?>
+			<input type="email" name="subscriber_email" class="fb-follow-form__input"
+				placeholder="<?php echo esc_attr__( 'your@email.com', 'fictbase' ); ?>" required>
+			<button type="submit" class="fb-btn fb-btn--primary"><?php echo esc_html__( 'Follow', 'fictbase' ); ?></button>
+		</form>
+		<?php endif; ?>
+	</div>
+	<?php endif; ?>
+
+</div>

@@ -1,0 +1,227 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) exit;
+
+class Fictbase_Story {
+
+	private static function table() {
+		global $wpdb;
+		return $wpdb->prefix . 'fictbase_stories';
+	}
+
+	private static function chapters_table() {
+		global $wpdb;
+		return $wpdb->prefix . 'fictbase_chapters';
+	}
+
+	/** Return all stories (with chapter_count). Supports status, genre, limit, offset filters. */
+	public static function get_all( $args = [] ) {
+		global $wpdb;
+		$args = wp_parse_args( $args, [
+			'status' => '',
+			'genre'  => '',
+			'limit'  => 100,
+			'offset' => 0,
+		] );
+
+		$t      = self::table();
+		$ct     = self::chapters_table();
+		$where  = [];
+		$params = [];
+
+		if ( ! empty( $args['status'] ) ) {
+			$where[]  = 's.story_status = %s';
+			$params[] = sanitize_text_field( $args['status'] );
+		}
+		if ( ! empty( $args['genre'] ) ) {
+			$where[]  = 's.genre = %s';
+			$params[] = sanitize_text_field( $args['genre'] );
+		}
+
+		$where_sql = $where ? 'WHERE ' . implode( ' AND ', $where ) : '';
+		$params[]  = absint( $args['limit'] );
+		$params[]  = absint( $args['offset'] );
+
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+		return $wpdb->get_results( $wpdb->prepare(
+			"SELECT s.*, ( SELECT COUNT(*) FROM {$ct} c WHERE c.story_id = s.id ) AS chapter_count
+			 FROM {$t} s {$where_sql} ORDER BY s.created_at DESC LIMIT %d OFFSET %d",
+			...$params
+		) ) ?: [];
+	}
+
+	/** Count stories matching optional status/genre filters (for pagination). */
+	public static function get_count( $args = [] ) {
+		global $wpdb;
+		$args  = wp_parse_args( $args, [ 'status' => '', 'genre' => '' ] );
+		$t     = self::table();
+		$where = [];
+		$params = [];
+
+		if ( ! empty( $args['status'] ) ) {
+			$where[]  = 'story_status = %s';
+			$params[] = sanitize_text_field( $args['status'] );
+		}
+		if ( ! empty( $args['genre'] ) ) {
+			$where[]  = 'genre = %s';
+			$params[] = sanitize_text_field( $args['genre'] );
+		}
+
+		$where_sql = $where ? 'WHERE ' . implode( ' AND ', $where ) : '';
+
+		if ( $params ) {
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$t} {$where_sql}", ...$params ) );
+		}
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$t}" );
+	}
+
+	/** Return distinct non-empty genre values for filter UI. */
+	public static function get_genres(): array {
+		global $wpdb;
+		$t = self::table();
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		return $wpdb->get_col( "SELECT DISTINCT genre FROM {$t} WHERE genre != '' AND genre IS NOT NULL ORDER BY genre ASC" ) ?: [];
+	}
+
+	public static function get_by_id( $id ) {
+		global $wpdb;
+		$t = self::table();
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$t} WHERE id = %d", absint( $id ) ) );
+	}
+
+	public static function get_by_slug( $slug ) {
+		global $wpdb;
+		$t = self::table();
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$t} WHERE slug = %s", sanitize_title( $slug ) ) );
+	}
+
+	public static function count() {
+		global $wpdb;
+		$t = self::table();
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$t}" );
+	}
+
+	/** Insert a new story. Returns insert ID or false. */
+	public static function create( $data ) {
+		global $wpdb;
+		$data = wp_parse_args( $data, [
+			'wp_author_id'    => get_current_user_id(),
+			'story_status'    => 'draft',
+			'description'     => '',
+			'cover_image_url' => '',
+			'genre'           => '',
+		] );
+
+		$slug = self::unique_slug( sanitize_title( $data['title'] ) );
+
+		$inserted = $wpdb->insert( self::table(), [
+			'wp_author_id'    => absint( $data['wp_author_id'] ),
+			'title'           => sanitize_text_field( $data['title'] ),
+			'slug'            => $slug,
+			'description'     => wp_kses_post( $data['description'] ),
+			'cover_image_url' => esc_url_raw( $data['cover_image_url'] ),
+			'genre'           => sanitize_text_field( $data['genre'] ),
+			'story_status'    => self::valid_status( $data['story_status'] ),
+		], [ '%d', '%s', '%s', '%s', '%s', '%s', '%s' ] );
+
+		if ( $inserted === false ) {
+			return new WP_Error( 'db_insert_failed', __( 'Failed to save story. Please try again.', 'fictbase' ), [ 'db_error' => $wpdb->last_error ] );
+		}
+
+		return $wpdb->insert_id;
+	}
+
+	/** Update an existing story. */
+	public static function update( $id, $data ) {
+		global $wpdb;
+		$id = absint( $id );
+
+		$allowed_statuses = [ 'draft', 'ongoing', 'completed', 'hiatus' ];
+		$update   = [];
+		$formats  = [];
+
+		if ( isset( $data['title'] ) ) {
+			$update['title'] = sanitize_text_field( $data['title'] );
+			$formats[]       = '%s';
+			$update['slug']  = self::unique_slug( sanitize_title( $data['title'] ), $id );
+			$formats[]       = '%s';
+		}
+		if ( array_key_exists( 'description', $data ) ) {
+			$update['description'] = wp_kses_post( $data['description'] );
+			$formats[]             = '%s';
+		}
+		if ( array_key_exists( 'cover_image_url', $data ) ) {
+			$update['cover_image_url'] = esc_url_raw( $data['cover_image_url'] );
+			$formats[]                 = '%s';
+		}
+		if ( isset( $data['genre'] ) ) {
+			$update['genre'] = sanitize_text_field( $data['genre'] );
+			$formats[]       = '%s';
+		}
+		if ( isset( $data['story_status'] ) ) {
+			$update['story_status'] = in_array( $data['story_status'], $allowed_statuses, true )
+				? $data['story_status'] : 'draft';
+			$formats[] = '%s';
+		}
+
+		$update['updated_at'] = current_time( 'mysql' );
+		$formats[]            = '%s';
+
+		return $wpdb->update( self::table(), $update, [ 'id' => $id ], $formats, [ '%d' ] );
+	}
+
+	/** Delete a story and all its chapters/views. */
+	public static function delete( $id ) {
+		global $wpdb;
+		$id = absint( $id );
+
+		// delete views for each chapter first
+		$chapter_ids = $wpdb->get_col( $wpdb->prepare(
+			'SELECT id FROM %i WHERE story_id = %d',
+			self::chapters_table(), $id
+		) );
+		if ( $chapter_ids ) {
+			$placeholders = implode( ',', array_fill( 0, count( $chapter_ids ), '%d' ) );
+			$views_table  = $wpdb->prefix . 'fictbase_chapter_views';
+			$sql = $wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+				'DELETE FROM %i WHERE chapter_id IN (' . $placeholders . ')', // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+				array_merge( [ $views_table ], array_map( 'absint', $chapter_ids ) )
+			);
+			$wpdb->query( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		}
+
+		$wpdb->delete( self::chapters_table(), [ 'story_id' => $id ], [ '%d' ] );
+		return $wpdb->delete( self::table(), [ 'id' => $id ], [ '%d' ] );
+	}
+
+	private static function valid_status( $status ) {
+		$allowed = [ 'draft', 'ongoing', 'completed', 'hiatus' ];
+		return in_array( $status, $allowed, true ) ? $status : 'draft';
+	}
+
+	/** Generate a unique slug, optionally excluding a given row ID (for updates). */
+	private static function unique_slug( $slug, $exclude_id = 0 ) {
+		global $wpdb;
+		$t        = self::table();
+		$original = $slug;
+		$i        = 1;
+		while ( true ) {
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$exists = $wpdb->get_var( $wpdb->prepare(
+				"SELECT id FROM {$t} WHERE slug = %s AND id != %d",
+				$slug,
+				absint( $exclude_id )
+			) );
+			if ( ! $exists ) {
+				break;
+			}
+			$slug = $original . '-' . $i;
+			$i++;
+		}
+		return $slug;
+	}
+}

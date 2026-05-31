@@ -1,0 +1,66 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) exit;
+if ( ! current_user_can( 'manage_options' ) ) wp_die( esc_html__( 'Access denied.', 'fictbase' ) );
+
+$settings = wp_parse_args( get_option( 'fictbase_settings', [] ), [
+	'font_size'     => 'medium',
+	'reading_width' => 'medium',
+	'theme'         => 'light',
+] );
+
+$saved = isset( $_GET['fb_saved'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+?>
+<div class="wrap">
+	<h1><?php echo esc_html__( 'FICTBASE Settings', 'fictbase' ); ?></h1>
+	<hr class="wp-header-end">
+
+	<?php if ( $saved ) : ?>
+		<div class="notice notice-success is-dismissible"><p><?php echo esc_html__( 'Settings saved.', 'fictbase' ); ?></p></div>
+	<?php endif; ?>
+
+	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+		<input type="hidden" name="action" value="fictbase_save_settings">
+		<?php wp_nonce_field( 'fictbase_settings_nonce' ); ?>
+
+		<h2 class="title"><?php echo esc_html__( 'Reading Experience', 'fictbase' ); ?></h2>
+		<table class="form-table" role="presentation">
+			<tr>
+				<th scope="row"><?php echo esc_html__( 'Font Size', 'fictbase' ); ?></th>
+				<td>
+					<?php foreach ( [ 'small' => __( 'Small', 'fictbase' ), 'medium' => __( 'Medium', 'fictbase' ), 'large' => __( 'Large', 'fictbase' ) ] as $val => $label ) : ?>
+					<label style="margin-right:16px">
+						<input type="radio" name="font_size" value="<?php echo esc_attr( $val ); ?>" <?php checked( $settings['font_size'], $val ); ?>>
+						<?php echo esc_html( $label ); ?>
+					</label>
+					<?php endforeach; ?>
+				</td>
+			</tr>
+			<tr>
+				<th scope="row"><?php echo esc_html__( 'Reading Width', 'fictbase' ); ?></th>
+				<td>
+					<?php foreach ( [ 'narrow' => __( 'Narrow (600px)', 'fictbase' ), 'medium' => __( 'Medium (740px)', 'fictbase' ), 'wide' => __( 'Wide (900px)', 'fictbase' ) ] as $val => $label ) : ?>
+					<label style="margin-right:16px">
+						<input type="radio" name="reading_width" value="<?php echo esc_attr( $val ); ?>" <?php checked( $settings['reading_width'], $val ); ?>>
+						<?php echo esc_html( $label ); ?>
+					</label>
+					<?php endforeach; ?>
+				</td>
+			</tr>
+			<tr>
+				<th scope="row"><?php echo esc_html__( 'Theme', 'fictbase' ); ?></th>
+				<td>
+					<?php foreach ( [ 'light' => __( 'Light', 'fictbase' ), 'dark' => __( 'Dark', 'fictbase' ), 'auto' => __( 'Auto (system)', 'fictbase' ) ] as $val => $label ) : ?>
+					<label style="margin-right:16px">
+						<input type="radio" name="theme" value="<?php echo esc_attr( $val ); ?>" <?php checked( $settings['theme'], $val ); ?>>
+						<?php echo esc_html( $label ); ?>
+					</label>
+					<?php endforeach; ?>
+				</td>
+			</tr>
+		</table>
+
+		<p class="submit">
+			<input type="submit" class="button button-primary" value="<?php echo esc_attr__( 'Save Settings', 'fictbase' ); ?>">
+		</p>
+	</form>
+</div>

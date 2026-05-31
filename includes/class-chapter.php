@@ -1,0 +1,224 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) exit;
+
+class Fictbase_Chapter {
+
+	private static function table() {
+		global $wpdb;
+		return $wpdb->prefix . 'fictbase_chapters';
+	}
+
+	/** All chapters for a story, ordered by chapter_number. */
+	public static function get_by_story( $story_id, $published_only = false ) {
+		global $wpdb;
+		$t = self::table();
+		if ( $published_only ) {
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			return $wpdb->get_results( $wpdb->prepare(
+				"SELECT * FROM {$t} WHERE story_id = %d AND chapter_status = 'published' ORDER BY chapter_number ASC",
+				absint( $story_id )
+			) );
+		}
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		return $wpdb->get_results( $wpdb->prepare(
+			"SELECT * FROM {$t} WHERE story_id = %d ORDER BY chapter_number ASC",
+			absint( $story_id )
+		) );
+	}
+
+	public static function get_by_id( $id ) {
+		global $wpdb;
+		$t = self::table();
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$t} WHERE id = %d", absint( $id ) ) );
+	}
+
+	/** Get a specific chapter number within a story (for clean URLs). */
+	public static function get_by_number( $story_id, $number ) {
+		global $wpdb;
+		$t = self::table();
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		return $wpdb->get_row( $wpdb->prepare(
+			"SELECT * FROM {$t} WHERE story_id = %d AND chapter_number = %d",
+			absint( $story_id ),
+			absint( $number )
+		) );
+	}
+
+	/** Previous published chapter (lower chapter_number). */
+	public static function get_prev( $story_id, $current_number ) {
+		global $wpdb;
+		$t = self::table();
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		return $wpdb->get_row( $wpdb->prepare(
+			"SELECT * FROM {$t} WHERE story_id = %d AND chapter_number < %d AND chapter_status = 'published'
+			 ORDER BY chapter_number DESC LIMIT 1",
+			absint( $story_id ),
+			absint( $current_number )
+		) );
+	}
+
+	/** Next published chapter (higher chapter_number). */
+	public static function get_next( $story_id, $current_number ) {
+		global $wpdb;
+		$t = self::table();
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		return $wpdb->get_row( $wpdb->prepare(
+			"SELECT * FROM {$t} WHERE story_id = %d AND chapter_number > %d AND chapter_status = 'published'
+			 ORDER BY chapter_number ASC LIMIT 1",
+			absint( $story_id ),
+			absint( $current_number )
+		) );
+	}
+
+	/** Next available chapter number for a story. */
+	public static function next_number( $story_id ) {
+		global $wpdb;
+		$t   = self::table();
+		$max = $wpdb->get_var( $wpdb->prepare(
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			"SELECT MAX(chapter_number) FROM {$t} WHERE story_id = %d",
+			absint( $story_id )
+		) );
+		return $max ? (int) $max + 1 : 1;
+	}
+
+	/** Insert a new chapter. Returns insert ID or false. */
+	public static function create( $data ) {
+		global $wpdb;
+		$data = wp_parse_args( $data, [
+			'chapter_status' => 'draft',
+			'is_premium'     => 0,
+			'scheduled_at'   => null,
+			'published_at'   => null,
+			'content'        => '',
+			'recap'          => '',
+		] );
+
+		$word_count     = self::count_words( $data['content'] );
+		$chapter_number = self::next_number( absint( $data['story_id'] ) );
+		$published_at   = null;
+		if ( $data['chapter_status'] === 'published' && empty( $data['published_at'] ) ) {
+			$published_at = current_time( 'mysql' );
+		} elseif ( ! empty( $data['published_at'] ) ) {
+			$published_at = $data['published_at'];
+		}
+
+		$slug = sanitize_title( $data['title'] ) . '-' . $chapter_number;
+
+		$inserted = $wpdb->insert( self::table(), [
+			'story_id'       => absint( $data['story_id'] ),
+			'title'          => sanitize_text_field( $data['title'] ),
+			'slug'           => $slug,
+			'content'        => wp_kses_post( $data['content'] ),
+			'recap'          => sanitize_textarea_field( $data['recap'] ),
+			'chapter_number' => $chapter_number,
+			'chapter_status' => self::valid_status( $data['chapter_status'] ),
+			'is_premium'     => absint( $data['is_premium'] ),
+			'scheduled_at'   => $data['scheduled_at'] ?: null,
+			'published_at'   => $published_at,
+			'word_count'     => $word_count,
+		], [ '%d', '%s', '%s', '%s', '%s', '%d', '%s', '%d', '%s', '%s', '%d' ] );
+
+		if ( $inserted === false ) {
+			return new WP_Error( 'db_insert_failed', __( 'Failed to save chapter. Please try again.', 'fictbase' ), [ 'db_error' => $wpdb->last_error ] );
+		}
+
+		$new_id = $wpdb->insert_id;
+
+		if ( self::valid_status( $data['chapter_status'] ) === 'published' ) {
+			$chapter_obj = self::get_by_id( $new_id );
+			if ( $chapter_obj ) {
+				do_action( 'fictbase_chapter_published', $chapter_obj->story_id, $chapter_obj );
+			}
+		}
+
+		return $new_id;
+	}
+
+	/** Update a chapter. */
+	public static function update( $id, $data ) {
+		global $wpdb;
+		$id             = absint( $id );
+		$update         = [];
+		$formats        = [];
+		$fire_published = false;
+
+		if ( isset( $data['title'] ) ) {
+			$update['title'] = sanitize_text_field( $data['title'] );
+			$formats[]       = '%s';
+		}
+		if ( array_key_exists( 'content', $data ) ) {
+			$update['content']    = wp_kses_post( $data['content'] );
+			$update['word_count'] = self::count_words( $data['content'] );
+			$formats[]            = '%s';
+			$formats[]            = '%d';
+		}
+		if ( isset( $data['chapter_status'] ) ) {
+			$new_status               = self::valid_status( $data['chapter_status'] );
+			$update['chapter_status'] = $new_status;
+			$formats[]                = '%s';
+			if ( $new_status === 'published' ) {
+				$existing = self::get_by_id( $id );
+				// Only fire the published hook when transitioning from a non-published status
+				if ( $existing && $existing->chapter_status !== 'published' ) {
+					$fire_published = true;
+				}
+				// Use supplied published_at (from drip scheduler) or fall back to now
+				if ( ! empty( $data['published_at'] ) ) {
+					$update['published_at'] = $data['published_at'];
+					$formats[]              = '%s';
+				} elseif ( $existing && empty( $existing->published_at ) ) {
+					$update['published_at'] = current_time( 'mysql' );
+					$formats[]              = '%s';
+				}
+			}
+		}
+		if ( array_key_exists( 'scheduled_at', $data ) ) {
+			$update['scheduled_at'] = ! empty( $data['scheduled_at'] ) ? $data['scheduled_at'] : null;
+			$formats[]              = '%s';
+		}
+		if ( array_key_exists( 'recap', $data ) ) {
+			$update['recap'] = sanitize_textarea_field( $data['recap'] );
+			$formats[]       = '%s';
+		}
+		if ( isset( $data['is_premium'] ) ) {
+			$update['is_premium'] = $data['is_premium'] ? 1 : 0;
+			$formats[]            = '%d';
+		}
+
+		$update['updated_at'] = current_time( 'mysql' );
+		$formats[]            = '%s';
+
+		$result = $wpdb->update( self::table(), $update, [ 'id' => $id ], $formats, [ '%d' ] );
+
+		if ( $fire_published ) {
+			$chapter_obj = self::get_by_id( $id );
+			if ( $chapter_obj ) {
+				do_action( 'fictbase_chapter_published', $chapter_obj->story_id, $chapter_obj );
+			}
+		}
+
+		return $result;
+	}
+
+	/** Delete a chapter and its views. */
+	public static function delete( $id ) {
+		global $wpdb;
+		$id = absint( $id );
+		$wpdb->delete( $wpdb->prefix . 'fictbase_chapter_views', [ 'chapter_id' => $id ], [ '%d' ] );
+		return $wpdb->delete( self::table(), [ 'id' => $id ], [ '%d' ] );
+	}
+
+	/** Count words in raw content (strips HTML). */
+	public static function count_words( $content ) {
+		$text = wp_strip_all_tags( $content );
+		$text = trim( preg_replace( '/\s+/', ' ', $text ) );
+		return $text ? str_word_count( $text ) : 0;
+	}
+
+	private static function valid_status( $status ) {
+		$allowed = [ 'draft', 'published', 'scheduled' ];
+		return in_array( $status, $allowed, true ) ? $status : 'draft';
+	}
+}

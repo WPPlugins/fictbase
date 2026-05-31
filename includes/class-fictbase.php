@@ -1,0 +1,117 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) exit;
+
+class Fictbase {
+
+	public function run() {
+		// Run DB migrations when plugin version advances
+		Fictbase_Activator::maybe_upgrade();
+
+		add_action( 'plugins_loaded', [ $this, 'load_textdomain' ] );
+		add_action( 'init',           [ $this, 'register_post_types' ] );
+		add_action( 'init',           [ $this, 'register_taxonomies' ] );
+		add_action( 'init',           [ $this, 'add_rewrite_rules' ] );
+		add_filter( 'query_vars',     [ $this, 'add_query_vars' ] );
+
+		require_once FICTBASE_PLUGIN_DIR . 'includes/class-story.php';
+		require_once FICTBASE_PLUGIN_DIR . 'includes/class-chapter.php';
+		require_once FICTBASE_PLUGIN_DIR . 'includes/class-analytics.php';
+		require_once FICTBASE_PLUGIN_DIR . 'includes/class-license.php';
+		require_once FICTBASE_PLUGIN_DIR . 'includes/class-api.php';
+
+		( new Fictbase_API() )->init();
+
+		// Allow Pro plugin to hook in after core classes are loaded.
+		do_action( 'fictbase_loaded' );
+
+		require_once FICTBASE_PLUGIN_DIR . 'public/class-public.php';
+		( new Fictbase_Public() )->init();
+
+		if ( is_admin() ) {
+			require_once FICTBASE_PLUGIN_DIR . 'admin/class-admin.php';
+			( new Fictbase_Admin() )->init();
+		}
+	}
+
+	public function load_textdomain() {
+		load_plugin_textdomain( 'fictbase', false, dirname( plugin_basename( FICTBASE_PLUGIN_DIR ) ) . '/languages' );
+	}
+
+	/** Custom rewrite rules for /story/{slug}/ and /story/{slug}/chapter/{n}/ */
+	public function add_rewrite_rules() {
+		add_rewrite_rule(
+			'^story/([^/]+)/chapter/([0-9]+)/?$',
+			'index.php?fictbase_story=$matches[1]&fictbase_chapter=$matches[2]',
+			'top'
+		);
+		add_rewrite_rule(
+			'^story/([^/]+)/?$',
+			'index.php?fictbase_story=$matches[1]',
+			'top'
+		);
+		add_rewrite_rule(
+			'^my-bookmarks/?$',
+			'index.php?fictbase_bookmarks=1',
+			'top'
+		);
+		add_rewrite_rule(
+			'^stories/?$',
+			'index.php?fictbase_stories=1',
+			'top'
+		);
+	}
+
+	public function add_query_vars( $vars ) {
+		$vars[] = 'fictbase_story';
+		$vars[] = 'fictbase_chapter';
+		$vars[] = 'fictbase_bookmarks';
+		$vars[] = 'fictbase_stories';
+		return $vars;
+	}
+
+	public function register_post_types() {
+		register_post_type( 'fb_story', [
+			'labels'      => [
+				'name'          => __( 'Stories',    'fictbase' ),
+				'singular_name' => __( 'Story',      'fictbase' ),
+				'add_new_item'  => __( 'Add Story',  'fictbase' ),
+				'edit_item'     => __( 'Edit Story',  'fictbase' ),
+			],
+			'public'       => false,
+			'show_ui'      => false,
+			'show_in_rest' => true,
+			'rewrite'      => false,
+			'supports'     => [ 'title', 'editor', 'thumbnail', 'author' ],
+		] );
+
+		register_post_type( 'fb_chapter', [
+			'labels'      => [
+				'name'          => __( 'Chapters',   'fictbase' ),
+				'singular_name' => __( 'Chapter',    'fictbase' ),
+				'add_new_item'  => __( 'Add Chapter','fictbase' ),
+				'edit_item'     => __( 'Edit Chapter','fictbase' ),
+			],
+			'public'       => false,
+			'show_ui'      => false,
+			'show_in_rest' => true,
+			'rewrite'      => false,
+			'supports'     => [ 'title', 'editor', 'author' ],
+		] );
+	}
+
+	public function register_taxonomies() {
+		register_taxonomy( 'fb_genre', 'fb_story', [
+			'label'        => __( 'Genres', 'fictbase' ),
+			'rewrite'      => false,
+			'hierarchical' => true,
+			'show_in_rest' => true,
+		] );
+
+		register_taxonomy( 'fb_tag', 'fb_story', [
+			'label'        => __( 'Story Tags', 'fictbase' ),
+			'rewrite'      => false,
+			'hierarchical' => false,
+			'show_in_rest' => true,
+		] );
+	}
+}
