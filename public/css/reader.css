@@ -791,6 +791,26 @@ details[open] .fb-recap { border-bottom: none; }
   font-family: var(--fb-font);
 }
 
+/* Premium teaser fade */
+.fb-premium-teaser {
+  position: relative;
+  max-height: 320px;
+  overflow: hidden;
+}
+.fb-premium-teaser::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 160px;
+  background: linear-gradient(to bottom, transparent, var(--fb-surface));
+  pointer-events: none;
+}
+.fb-theme-dark .fb-premium-teaser::after {
+  background: linear-gradient(to bottom, transparent, var(--fb-surface));
+}
+
 /* Premium gate */
 .fb-premium-gate {
   text-align: center;

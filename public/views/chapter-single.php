@@ -82,7 +82,36 @@ $author    = get_userdata( $story->wp_author_id );
 
 	<!-- Chapter content -->
 	<main id="fb-reader-content" class="fb-reader-content entry-content" data-chapter-id="<?php echo absint( $chapter->id ); ?>">
+	<?php if ( ! empty( $chapter->is_premium ) && ! is_user_logged_in() ) : ?>
+		<?php
+		$teaser_words = 200;
+		$plain        = wp_strip_all_tags( $chapter->content );
+		$teaser_text  = wp_trim_words( $plain, $teaser_words, '' );
+		$login_url    = wp_login_url( home_url( '/story/' . $story->slug . '/chapter/' . $chapter->chapter_number . '/' ) );
+		?>
+		<div class="fb-premium-teaser">
+			<?php echo wp_kses_post( wpautop( $teaser_text ) ); ?>
+		</div>
+		<div class="fb-premium-gate">
+			<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none"
+				stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+				<rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+				<path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+			</svg>
+			<h2><?php echo esc_html__( 'Premium Chapter', 'fictbase' ); ?></h2>
+			<p><?php echo esc_html__( 'This chapter is for subscribers only. Log in to continue reading.', 'fictbase' ); ?></p>
+			<div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+				<a href="<?php echo esc_url( $login_url ); ?>" class="fb-btn fb-btn--primary fb-btn--lg">
+					<?php echo esc_html__( 'Log in to read', 'fictbase' ); ?>
+				</a>
+				<a href="<?php echo esc_url( home_url( '/stories/' ) ); ?>" class="fb-btn fb-btn--outline fb-btn--lg">
+					<?php echo esc_html__( 'Browse free stories', 'fictbase' ); ?>
+				</a>
+			</div>
+		</div>
+	<?php else : ?>
 		<?php echo wp_kses_post( $chapter->content ); ?>
+	<?php endif; ?>
 	</main>
 
 	<?php
