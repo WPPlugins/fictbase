@@ -4,7 +4,7 @@ Tags: fiction, web-novel, chapters, stories, writing
 Requires at least: 6.3
 Tested up to: 7.0
 Requires PHP: 8.0
-Stable tag: 2.2.5
+Stable tag: 2.2.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -113,6 +113,10 @@ The free plugin stores no visitor data. Pro's email subscriber feature stores em
 5. Custom CSS editor (Pro) — scoped CSS for story listing, story page, and chapter reader
 
 == Changelog ==
+
+= 2.2.6 =
+* Fix: cover image preview in story editor now shows a correct 2:3 portrait box instead of a wide landscape crop
+* Fix: story page cover image given explicit pixel height so WordPress theme CSS cannot override the portrait ratio
 
 = 2.2.5 =
 * New: Premium chapter gate — mark any chapter as Premium; non-logged-in readers see a 200-word teaser with fade-out and a login prompt instead of the full content

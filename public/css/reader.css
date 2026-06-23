@@ -182,6 +182,7 @@
 
 .fb-story-cover img {
   width: 200px;
+  height: 300px;
   border-radius: 12px;
   aspect-ratio: 2 / 3;
   object-fit: cover;
@@ -936,7 +937,7 @@ details[open] .fb-recap { border-bottom: none; }
     gap: 20px;
   }
   .fb-story-cover { flex: 0 0 auto; display: flex; justify-content: center; }
-  .fb-story-cover img { width: 140px; }
+  .fb-story-cover img { width: 140px; height: 210px; }
   .fb-story-title { font-size: 1.6rem; }
   .fb-story-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
   .fb-reader-title { font-size: 1.5rem; }

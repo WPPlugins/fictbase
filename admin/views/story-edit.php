@@ -182,7 +182,7 @@ $statuses = [
 							<p><?php echo esc_html__( 'No cover yet', 'fictbase' ); ?></p>
 							<p style="font-size:11px;margin-top:4px;color:#c4c4c4"><?php echo esc_html__( 'Recommended: 400 × 600 px', 'fictbase' ); ?></p>
 						</div>
-						<img src="" id="fb-cover-preview" alt="" style="display:none;width:100%;height:200px;object-fit:cover">
+						<img src="" id="fb-cover-preview" alt="" style="display:none;width:100%;height:100%;object-fit:cover">
 					<?php endif; ?>
 				</div>
 				<input type="url" id="fb-cover" name="cover_image_url"
@@ -193,7 +193,10 @@ $statuses = [
 						📁 <?php echo esc_html__( 'Choose from Media', 'fictbase' ); ?>
 					</button>
 				</div>
-				<p class="fb-hint" style="margin-top:10px"><?php echo esc_html__( 'A great cover is the #1 factor in whether someone clicks your story. Use a portrait image with a clear focal point.', 'fictbase' ); ?></p>
+				<p class="fb-hint" style="margin-top:10px">
+					<strong style="color:#c4c4c4"><?php echo esc_html__( 'Recommended size: 400 × 600 px (2:3 portrait ratio)', 'fictbase' ); ?></strong><br>
+					<?php echo esc_html__( 'A square or landscape image will be cropped to fit the portrait box. For best results use any size at 2:3 ratio — e.g. 400×600, 600×900, or 800×1200 px.', 'fictbase' ); ?>
+				</p>
 			</div>
 
 			<!-- Tips -->
