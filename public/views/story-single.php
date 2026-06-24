@@ -46,7 +46,8 @@ foreach ( $chapters as $ch ) {
 		<?php if ( $story->cover_image_url ) : ?>
 		<div class="fb-story-cover">
 			<img src="<?php echo esc_url( $story->cover_image_url ); ?>"
-				alt="<?php echo esc_attr( $story->title ); ?>">
+				alt="<?php echo esc_attr( $story->title ); ?>"
+				style="width:200px;height:300px;object-fit:cover;border-radius:12px;display:block;max-width:none;flex-shrink:0;">
 		</div>
 		<?php endif; ?>
 

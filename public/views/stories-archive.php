@@ -99,7 +99,8 @@ if ( ! function_exists( 'fb_stories_filter_url' ) ) {
 				<?php if ( $story->cover_image_url ) : ?>
 				<img src="<?php echo esc_url( $story->cover_image_url ); ?>"
 					alt="<?php echo esc_attr( $story->title ); ?>"
-					loading="lazy">
+					loading="lazy"
+					style="width:100%;height:100%;object-fit:cover;display:block;max-width:none;">
 				<?php endif; ?>
 			</a>
 			<div class="fb-story-card__body">

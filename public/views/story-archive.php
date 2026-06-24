@@ -14,7 +14,8 @@
 			<a href="<?php echo esc_url( $url ); ?>" class="fb-story-card__cover">
 				<img src="<?php echo esc_url( $story->cover_image_url ); ?>"
 					alt="<?php echo esc_attr( $story->title ); ?>"
-					loading="lazy">
+					loading="lazy"
+					style="width:100%;height:100%;object-fit:cover;display:block;max-width:none;">
 			</a>
 			<?php endif; ?>
 			<div class="fb-story-card__body">
