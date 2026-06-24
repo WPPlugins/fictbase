@@ -645,19 +645,22 @@ body.fictbase-reader-page {
 
 .fb-reader-content p,
 #fb-reader .fb-reader-content p,
+#fb-reader-content p,
 body .fb-reader-content p {
   margin: 0 0 1.2em !important;
   line-height: 1.9 !important;
 }
 
 .fb-reader-content p:empty,
-#fb-reader .fb-reader-content p:empty {
+#fb-reader .fb-reader-content p:empty,
+#fb-reader-content p:empty {
   display: none !important;
   margin: 0 !important;
 }
 
 .fb-reader-content p + p,
-#fb-reader .fb-reader-content p + p {
+#fb-reader .fb-reader-content p + p,
+#fb-reader-content p + p {
   text-indent: 2em;
 }
 

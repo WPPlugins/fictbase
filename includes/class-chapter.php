@@ -219,14 +219,16 @@ class Fictbase_Chapter {
 
 	// Remove empty paragraphs and Word/Docs paste artifacts.
 	public static function clean_content( $content ) {
-		// Strip empty <p> tags (whitespace or &nbsp; only)
-		$content = preg_replace( '/<p>(\s|&nbsp;)*<\/p>/i', '', $content );
+		// Convert double <br> (soft-return Word pastes) into real paragraph breaks
+		$content = preg_replace( '/(<br\s*\/?>\s*){2,}/i', '</p><p>', $content );
+		// Strip empty <p> tags — including ones containing only <br>, whitespace, or &nbsp;
+		$content = preg_replace( '/<p>(\s|&nbsp;|<br\s*\/?>)*<\/p>/i', '', $content );
 		// Remove Word's paragraph-indent &nbsp; right after opening <p>
 		$content = preg_replace( '/<p>(\s*&nbsp;)+\s*/i', '<p>', $content );
 		// Collapse 2+ consecutive &nbsp; to a single space (Word sentence gaps)
 		$content = preg_replace( '/(&nbsp;){2,}/i', ' ', $content );
-		// Collapse consecutive <br> runs
-		$content = preg_replace( '/(<br\s*\/?>\s*){3,}/i', '<br><br>', $content );
+		// Remove stray empty paragraphs that may remain after above passes
+		$content = preg_replace( '/<p>\s*<\/p>/i', '', $content );
 		return trim( $content );
 	}
 
