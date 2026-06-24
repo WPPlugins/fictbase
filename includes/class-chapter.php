@@ -217,8 +217,12 @@ class Fictbase_Chapter {
 		return $text ? str_word_count( $text ) : 0;
 	}
 
-	// Remove empty paragraphs and Word/Docs paste artifacts.
+	// Remove empty paragraphs and Word/Docs paste artifacts. Called on save.
 	public static function clean_content( $content ) {
+		// If plain text (no block tags), wrap in paragraphs first
+		if ( ! preg_match( '/<(p|div|br|ul|ol|blockquote)[\s>]/i', $content ) ) {
+			$content = wpautop( $content );
+		}
 		// Convert double <br> (soft-return Word pastes) into real paragraph breaks
 		$content = preg_replace( '/(<br\s*\/?>\s*){2,}/i', '</p><p>', $content );
 		// Strip empty <p> tags — including ones containing only <br>, whitespace, or &nbsp;
@@ -230,6 +234,19 @@ class Fictbase_Chapter {
 		// Remove stray empty paragraphs that may remain after above passes
 		$content = preg_replace( '/<p>\s*<\/p>/i', '', $content );
 		return trim( $content );
+	}
+
+	// Format content for display — handles both plain text (old) and HTML (new) chapters.
+	public static function format_content( $content ) {
+		// Plain text stored without any block tags: convert to paragraphs
+		if ( ! preg_match( '/<(p|div|br|ul|ol|blockquote)[\s>]/i', $content ) ) {
+			$content = wpautop( $content );
+		}
+		// Strip empty paragraphs (whitespace / &nbsp; / <br> only)
+		$content = preg_replace( '/<p>(\s|&nbsp;|<br\s*\/?>)*<\/p>/i', '', $content );
+		// Collapse 2+ consecutive &nbsp; to a single space
+		$content = preg_replace( '/(&nbsp;){2,}/i', ' ', $content );
+		return $content;
 	}
 
 	private static function valid_status( $status ) {

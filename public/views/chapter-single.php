@@ -110,7 +110,7 @@ $author    = get_userdata( $story->wp_author_id );
 			</div>
 		</div>
 	<?php else : ?>
-		<?php echo wp_kses_post( $chapter->content ); ?>
+		<?php echo wp_kses_post( Fictbase_Chapter::format_content( $chapter->content ) ); ?>
 	<?php endif; ?>
 	</main>
 
