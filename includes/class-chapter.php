@@ -217,12 +217,15 @@ class Fictbase_Chapter {
 		return $text ? str_word_count( $text ) : 0;
 	}
 
-	// Remove empty paragraphs inserted by Word/Google Docs paste so they
-	// don't create unwanted double spacing in the published reader.
+	// Remove empty paragraphs and Word/Docs paste artifacts.
 	public static function clean_content( $content ) {
-		// Collapse <p> tags that contain only whitespace or &nbsp;
+		// Strip empty <p> tags (whitespace or &nbsp; only)
 		$content = preg_replace( '/<p>(\s|&nbsp;)*<\/p>/i', '', $content );
-		// Collapse consecutive <br> runs left by some editors
+		// Remove Word's paragraph-indent &nbsp; right after opening <p>
+		$content = preg_replace( '/<p>(\s*&nbsp;)+\s*/i', '<p>', $content );
+		// Collapse 2+ consecutive &nbsp; to a single space (Word sentence gaps)
+		$content = preg_replace( '/(&nbsp;){2,}/i', ' ', $content );
+		// Collapse consecutive <br> runs
 		$content = preg_replace( '/(<br\s*\/?>\s*){3,}/i', '<br><br>', $content );
 		return trim( $content );
 	}
