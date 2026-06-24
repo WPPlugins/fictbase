@@ -110,7 +110,7 @@ class Fictbase_Chapter {
 			'story_id'       => absint( $data['story_id'] ),
 			'title'          => sanitize_text_field( $data['title'] ),
 			'slug'           => $slug,
-			'content'        => wp_kses_post( $data['content'] ),
+			'content'        => self::clean_content( wp_kses_post( $data['content'] ) ),
 			'recap'          => sanitize_textarea_field( $data['recap'] ),
 			'chapter_number' => $chapter_number,
 			'chapter_status' => self::valid_status( $data['chapter_status'] ),
@@ -149,7 +149,7 @@ class Fictbase_Chapter {
 			$formats[]       = '%s';
 		}
 		if ( array_key_exists( 'content', $data ) ) {
-			$update['content']    = wp_kses_post( $data['content'] );
+			$update['content']    = self::clean_content( wp_kses_post( $data['content'] ) );
 			$update['word_count'] = self::count_words( $data['content'] );
 			$formats[]            = '%s';
 			$formats[]            = '%d';
@@ -215,6 +215,16 @@ class Fictbase_Chapter {
 		$text = wp_strip_all_tags( $content );
 		$text = trim( preg_replace( '/\s+/', ' ', $text ) );
 		return $text ? str_word_count( $text ) : 0;
+	}
+
+	// Remove empty paragraphs inserted by Word/Google Docs paste so they
+	// don't create unwanted double spacing in the published reader.
+	public static function clean_content( $content ) {
+		// Collapse <p> tags that contain only whitespace or &nbsp;
+		$content = preg_replace( '/<p>(\s|&nbsp;)*<\/p>/i', '', $content );
+		// Collapse consecutive <br> runs left by some editors
+		$content = preg_replace( '/(<br\s*\/?>\s*){3,}/i', '<br><br>', $content );
+		return trim( $content );
 	}
 
 	private static function valid_status( $status ) {

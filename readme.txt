@@ -4,7 +4,7 @@ Tags: fiction, web-novel, chapters, stories, writing
 Requires at least: 6.3
 Tested up to: 7.0
 Requires PHP: 8.0
-Stable tag: 2.2.7
+Stable tag: 2.2.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -113,6 +113,10 @@ The free plugin stores no visitor data. Pro's email subscriber feature stores em
 5. Custom CSS editor (Pro) — scoped CSS for story listing, story page, and chapter reader
 
 == Changelog ==
+
+= 2.2.8 =
+* Fix: empty paragraphs from Word/Google Docs paste are stripped on save so they no longer create double spacing in the chapter editor
+* Fix: paragraph spacing now renders correctly on published chapters regardless of theme CSS
 
 = 2.2.7 =
 * Fix: cover image now displays correctly on story preview pages — inline styles applied so WordPress theme CSS (e.g. height:auto) cannot override the portrait ratio

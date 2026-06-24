@@ -644,12 +644,15 @@ body.fictbase-reader-page {
 }
 
 .fb-reader-content p {
-  margin: 0 0 1.5em;
+  margin: 0 0 1.2em !important;
+}
+
+.fb-reader-content p:empty {
+  display: none;
 }
 
 .fb-reader-content p + p {
   text-indent: 2em;
-  margin-top: -.5em;
 }
 
 /* Footer nav */
