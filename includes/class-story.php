@@ -43,7 +43,9 @@ class Fictbase_Story {
 
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
 		return $wpdb->get_results( $wpdb->prepare(
-			"SELECT s.*, ( SELECT COUNT(*) FROM {$ct} c WHERE c.story_id = s.id ) AS chapter_count
+			"SELECT s.*,
+			 ( SELECT COUNT(*) FROM {$ct} c WHERE c.story_id = s.id ) AS chapter_count,
+			 ( SELECT COUNT(*) FROM {$ct} c WHERE c.story_id = s.id AND c.chapter_status = 'published' ) AS published_chapter_count
 			 FROM {$t} s {$where_sql} ORDER BY s.created_at DESC LIMIT %d OFFSET %d",
 			...$params
 		) ) ?: [];

@@ -4,7 +4,7 @@ Tags: fiction, web-novel, chapters, stories, writing
 Requires at least: 6.3
 Tested up to: 7.0
 Requires PHP: 8.0
-Stable tag: 2.2.11
+Stable tag: 2.2.12
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -113,6 +113,9 @@ The free plugin stores no visitor data. Pro's email subscriber feature stores em
 5. Custom CSS editor (Pro) — scoped CSS for story listing, story page, and chapter reader
 
 == Changelog ==
+
+= 2.2.12 =
+* Fix: chapter count in admin story list now shows published / total (e.g. "1 / 2") so draft chapters are not mistaken for published ones
 
 = 2.2.11 =
 * Fix: paragraphs from Word paste now separate correctly — double line breaks converted to paragraph tags on save; empty paragraphs containing <br> also stripped

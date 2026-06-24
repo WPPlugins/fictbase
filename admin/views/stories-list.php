@@ -67,7 +67,12 @@ if ( isset( $_GET['fb_saved'] ) ) { // phpcs:ignore WordPress.Security.NonceVeri
 				<td><strong><a href="<?php echo esc_url( $edit_url ); ?>"><?php echo esc_html( $story->title ); ?></a></strong></td>
 				<td><?php echo esc_html( $story->genre ?: '—' ); ?></td>
 				<td><span class="fb-badge fb-badge--<?php echo esc_attr( $story->story_status ); ?>"><?php echo esc_html( $status_label ); ?></span></td>
-				<td><a href="<?php echo esc_url( $chapters_url ); ?>"><?php echo absint( $story->chapter_count ); ?></a></td>
+				<td><a href="<?php echo esc_url( $chapters_url ); ?>" title="<?php echo absint( $story->chapter_count ); ?> total (including drafts)">
+					<?php echo absint( $story->published_chapter_count ); ?>
+					<?php if ( $story->chapter_count > $story->published_chapter_count ) : ?>
+					<span style="color:#71717a;font-size:0.8em">/ <?php echo absint( $story->chapter_count ); ?></span>
+					<?php endif; ?>
+				</a></td>
 				<td><?php echo esc_html( gmdate( 'M j, Y', strtotime( $story->created_at ) ) ); ?></td>
 				<td class="fb-actions">
 					<a href="<?php echo esc_url( $edit_url ); ?>"><?php echo esc_html__( 'Edit', 'fictbase' ); ?></a>
