@@ -533,6 +533,19 @@ body.fictbase-reader-page {
   background: #fafafa;
 }
 
+/* Some themes (e.g. PopularFX) apply float:left + display:inline-block to all
+   <main> elements. Override here so our reader footer appears below the content,
+   not alongside it. */
+body.fictbase-reader-page #fb-reader-content {
+  float: none !important;
+  display: block !important;
+  width: auto !important;
+}
+
+body.fictbase-reader-page .fb-reader-footer {
+  clear: both;
+}
+
 #fb-reader {
   --fb-accent:    #4f46e5;
   --fb-accent-dk: #4338ca;
