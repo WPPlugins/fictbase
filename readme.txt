@@ -4,7 +4,7 @@ Tags: fiction, web-novel, chapters, stories, writing
 Requires at least: 6.3
 Tested up to: 7.0
 Requires PHP: 8.0
-Stable tag: 2.2.13
+Stable tag: 2.2.15
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -113,6 +113,12 @@ The free plugin stores no visitor data. Pro's email subscriber feature stores em
 5. Custom CSS editor (Pro) — scoped CSS for story listing, story page, and chapter reader
 
 == Changelog ==
+
+= 2.2.15 =
+* Fix: chapter navigation buttons on mobile no longer overflow the page when chapter titles are long — buttons now wrap text correctly and stay within the viewport on all screen sizes
+
+= 2.2.14 =
+* Fix: mobile chapter navigation bar (Previous / Contents / Next) now stacks vertically on small screens instead of staying side-by-side and forcing horizontal scroll
 
 = 2.2.13 =
 * Fix: chapter content stored as plain text (typed/pasted in Code tab) now renders with correct paragraph spacing — wpautop() applied at display time so all existing chapters are fixed without re-saving

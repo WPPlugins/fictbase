@@ -956,8 +956,8 @@ details[open] .fb-recap { border-bottom: none; }
   .fb-reader-title { font-size: 1.5rem; }
   .fb-reader-chapnav { flex-direction: column; align-items: stretch; text-align: center; gap: 8px; }
   .fb-chapnav__prev,
-  .fb-chapnav__next { display: flex; width: 100%; justify-content: center; box-sizing: border-box; }
-  .fb-chapnav__toc { order: -1; width: 100%; }
+  .fb-chapnav__next { display: flex; width: 100%; min-width: 0; justify-content: center; box-sizing: border-box; white-space: normal; overflow-wrap: break-word; }
+  .fb-chapnav__toc { order: -1; width: 100%; min-width: 0; white-space: normal; overflow-wrap: break-word; }
   .fb-chapnav__placeholder { display: none; }
 }
 
