@@ -4,7 +4,7 @@ Tags: fiction, web-novel, chapters, stories, writing
 Requires at least: 6.3
 Tested up to: 7.0
 Requires PHP: 8.0
-Stable tag: 2.2.16
+Stable tag: 2.2.17
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -113,6 +113,10 @@ The free plugin stores no visitor data. Pro's email subscriber feature stores em
 5. Custom CSS editor (Pro) — scoped CSS for story listing, story page, and chapter reader
 
 == Changelog ==
+
+= 2.2.17 =
+* Improvement: chapter list now shows 15 chapters by default with a "Show X more chapters" button — keeps story pages clean for stories with large chapter counts
+* Fix: "Start from beginning" and other outline buttons now display correctly in auto dark mode (text was invisible due to missing dark mode overrides)
 
 = 2.2.16 =
 * Fix: chapter navigation now appears below chapter content instead of alongside it when using themes that apply float or inline-block to the HTML main element (e.g. PopularFX)

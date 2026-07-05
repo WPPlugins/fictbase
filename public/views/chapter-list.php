@@ -9,14 +9,20 @@ if ( empty( $chapters ) || empty( $story ) ) {
 	}
 	return;
 }
+
+$total        = count( $chapters );
+$initial_show = 15;
+$has_more     = $total > $initial_show;
+$hidden_count = $has_more ? $total - $initial_show : 0;
 ?>
 
 <ol class="fb-chapter-ol">
-	<?php foreach ( $chapters as $ch ) :
+	<?php foreach ( $chapters as $i => $ch ) :
 		$url       = home_url( '/story/' . $story->slug . '/chapter/' . $ch->chapter_number . '/' );
 		$read_mins = max( 1, (int) ceil( $ch->word_count / 200 ) );
+		$hidden    = $has_more && $i >= $initial_show ? ' fb-chapter-ol__item--hidden' : '';
 	?>
-	<li class="fb-chapter-ol__item">
+	<li class="fb-chapter-ol__item<?php echo esc_attr( $hidden ); ?>">
 		<a href="<?php echo esc_url( $url ); ?>" class="fb-chapter-ol__link">
 			<span class="fb-chapter-ol__num"><?php echo absint( $ch->chapter_number ); ?></span>
 			<span class="fb-chapter-ol__body">
@@ -43,3 +49,18 @@ if ( empty( $chapters ) || empty( $story ) ) {
 	</li>
 	<?php endforeach; ?>
 </ol>
+
+<?php if ( $has_more ) : ?>
+<button class="fb-load-more" onclick="
+	var list = this.closest('.fb-chapter-section') || this.parentElement;
+	list.querySelectorAll('.fb-chapter-ol__item--hidden').forEach(function(el){ el.classList.remove('fb-chapter-ol__item--hidden'); });
+	this.style.display = 'none';
+">
+	<?php
+	printf(
+		/* translators: %d: number of hidden chapters */
+		esc_html__( 'Show %d more chapters', 'fictbase' ),
+		absint( $hidden_count )
+	); ?>
+</button>
+<?php endif; ?>
