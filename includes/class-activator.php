@@ -54,6 +54,7 @@ class Fictbase_Activator {
   content        LONGTEXT,
   recap          TEXT DEFAULT NULL,
   chapter_number INT UNSIGNED NOT NULL DEFAULT 0,
+  chapter_label  VARCHAR(255) DEFAULT NULL,
   chapter_status VARCHAR(20) NOT NULL DEFAULT 'draft',
   is_premium     TINYINT(1) NOT NULL DEFAULT 0,
   scheduled_at   DATETIME DEFAULT NULL,
@@ -64,6 +65,19 @@ class Fictbase_Activator {
   PRIMARY KEY  (id),
   KEY story_id (story_id)
 ) $charset;" );
+
+		dbDelta( "CREATE TABLE {$wpdb->prefix}fictbase_genres (
+  id         SMALLINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  name       VARCHAR(100) NOT NULL,
+  slug       VARCHAR(100) NOT NULL,
+  icon       VARCHAR(10) NOT NULL DEFAULT '',
+  sort_order SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY  (id),
+  UNIQUE KEY slug (slug)
+) $charset;" );
+
+		self::seed_default_genres();
 
 		dbDelta( "CREATE TABLE {$wpdb->prefix}fictbase_chapter_views (
   id          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -112,6 +126,36 @@ class Fictbase_Activator {
   UNIQUE KEY user_story (wp_user_id, story_id),
   KEY chapter_id (chapter_id)
 ) $charset;" );
+	}
+
+	private static function seed_default_genres(): void {
+		global $wpdb;
+		$table = $wpdb->prefix . 'fictbase_genres';
+		if ( (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table}" ) > 0 ) {
+			return;
+		}
+		$defaults = [
+			[ 'Fantasy',          'fantasy',          '🧙', 1  ],
+			[ 'Romance',          'romance',          '💕', 2  ],
+			[ 'Sci-Fi',           'sci-fi',           '🚀', 3  ],
+			[ 'Horror',           'horror',           '👻', 4  ],
+			[ 'Mystery',          'mystery',          '🔍', 5  ],
+			[ 'Thriller',         'thriller',         '⚡', 6  ],
+			[ 'Historical Fiction','historical-fiction','🏛️',7  ],
+			[ 'Literary Fiction', 'literary-fiction', '📖', 8  ],
+			[ 'Adventure',        'adventure',        '🗺️', 9  ],
+			[ 'Werewolf',         'werewolf',         '🐺', 10 ],
+			[ 'Vampire',          'vampire',          '🧛', 11 ],
+			[ 'Other',            'other',            '✨', 12 ],
+		];
+		foreach ( $defaults as [ $name, $slug, $icon, $order ] ) {
+			$wpdb->insert( $table, [
+				'name'       => $name,
+				'slug'       => $slug,
+				'icon'       => $icon,
+				'sort_order' => $order,
+			], [ '%s', '%s', '%s', '%d' ] );
+		}
 	}
 
 	public static function register_author_role(): void {

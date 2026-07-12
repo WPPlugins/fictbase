@@ -14,16 +14,6 @@ $prev_url  = $prev ? home_url( '/story/' . $story->slug . '/chapter/' . $prev->c
 $next_url  = $next ? home_url( '/story/' . $story->slug . '/chapter/' . $next->chapter_number . '/' ) : '';
 $author    = get_userdata( $story->wp_author_id );
 ?>
-<!DOCTYPE html>
-<html <?php language_attributes(); ?>>
-<head>
-	<meta charset="<?php bloginfo( 'charset' ); ?>">
-	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title><?php echo esc_html( $chapter->title ); ?> — <?php echo esc_html( $story->title ); ?></title>
-	<?php wp_head(); ?>
-</head>
-<body class="fictbase-reader-page">
-
 <div id="fb-reader" class="fb-reader fb-font-medium fb-width-medium fb-theme-light"
 	data-story-id="<?php echo absint( $story->id ); ?>"
 	data-chapter-id="<?php echo absint( $chapter->id ); ?>">
@@ -37,9 +27,12 @@ $author    = get_userdata( $story->wp_author_id );
 			← <?php echo esc_html( $story->title ); ?>
 		</a>
 		<span class="fb-reader-nav__chapter">
-			<?php
-			/* translators: %d: chapter number */
-			printf( esc_html__( 'Chapter %d', 'fictbase' ), absint( $chapter->chapter_number ) ); ?>
+			<?php if ( ! empty( $chapter->chapter_label ) ) {
+				echo esc_html( $chapter->chapter_label );
+			} else {
+				/* translators: %d: chapter number */
+				printf( esc_html__( 'Chapter %d', 'fictbase' ), absint( $chapter->chapter_number ) );
+			} ?>
 		</span>
 		<div class="fb-reader-nav__tools">
 			<?php
@@ -55,8 +48,7 @@ $author    = get_userdata( $story->wp_author_id );
 		[ 'label' => __( 'Home', 'fictbase' ),    'url' => home_url( '/' ) ],
 		[ 'label' => __( 'Stories', 'fictbase' ), 'url' => home_url( '/stories/' ) ],
 		[ 'label' => $story->title,               'url' => $story_url ],
-		/* translators: 1: chapter number, 2: chapter title */
-		[ 'label' => sprintf( __( 'Ch.%1$d: %2$s', 'fictbase' ), absint( $chapter->chapter_number ), $chapter->title ), 'url' => '' ],
+		[ 'label' => ! empty( $chapter->chapter_label ) ? $chapter->chapter_label . ': ' . $chapter->title : sprintf( __( 'Ch.%1$d: %2$s', 'fictbase' ), absint( $chapter->chapter_number ), $chapter->title ), 'url' => '' ],
 	];
 	include FICTBASE_PLUGIN_DIR . 'public/views/partials/breadcrumb.php';
 	?>
@@ -158,7 +150,3 @@ $author    = get_userdata( $story->wp_author_id );
 	</footer>
 
 </div><!-- #fb-reader -->
-
-<?php wp_footer(); ?>
-</body>
-</html>

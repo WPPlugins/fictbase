@@ -139,7 +139,20 @@ class Fictbase_Public {
 				'chapterNumber' => absint( $chapter->chapter_number ),
 				'chapterTitle'  => $chapter->title,
 			] ) . ';', 'before' );
+
+			// Inject reader body class and set page title for chapter pages.
+			add_filter( 'body_class', function( $classes ) {
+				$classes[] = 'fictbase-reader-page';
+				return $classes;
+			} );
+			add_filter( 'document_title_parts', function( $parts ) use ( $chapter, $story ) {
+				$parts['title'] = $chapter->title . ' — ' . $story->title;
+				return $parts;
+			} );
+
+			get_header();
 			include FICTBASE_PLUGIN_DIR . 'public/views/chapter-single.php';
+			get_footer();
 		} else {
 			get_header();
 			include FICTBASE_PLUGIN_DIR . 'public/views/story-single.php';

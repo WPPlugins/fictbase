@@ -11,6 +11,8 @@ class Fictbase_Admin {
 		add_action( 'admin_post_fictbase_save_chapter',  [ $this, 'save_chapter' ] );
 		add_action( 'admin_post_fictbase_save_settings', [ $this, 'save_settings' ] );
 		add_action( 'admin_post_fictbase_save_license',  [ $this, 'save_license' ] );
+		add_action( 'admin_post_fictbase_save_genre',    [ $this, 'save_genre' ] );
+		add_action( 'admin_post_fictbase_delete_genre',  [ $this, 'delete_genre' ] );
 	}
 
 	// -------------------------------------------------------------------------
@@ -29,6 +31,7 @@ class Fictbase_Admin {
 		);
 		add_submenu_page( 'fictbase', __( 'Stories',         'fictbase' ), __( 'Stories',         'fictbase' ), 'edit_posts',     'fictbase',                 [ $this, 'page_stories'         ] );
 		add_submenu_page( 'fictbase', __( 'Analytics',       'fictbase' ), __( 'Analytics',       'fictbase' ), 'manage_options', 'fictbase-analytics',       [ $this, 'page_analytics'       ] );
+		add_submenu_page( 'fictbase', __( 'Genres',          'fictbase' ), __( 'Genres',          'fictbase' ), 'manage_options', 'fictbase-genres',          [ $this, 'page_genres'          ] );
 		add_submenu_page( 'fictbase', __( 'Settings',        'fictbase' ), __( 'Settings',        'fictbase' ), 'manage_options', 'fictbase-settings',        [ $this, 'page_settings'        ] );
 		add_submenu_page( 'fictbase', __( 'License',         'fictbase' ), __( 'License ✦',       'fictbase' ), 'manage_options', 'fictbase-license',         [ $this, 'page_license'         ] );
 		add_submenu_page( 'fictbase', __( 'Getting Started', 'fictbase' ), __( 'Getting Started', 'fictbase' ), 'manage_options', 'fictbase-getting-started', [ $this, 'page_getting_started' ] );
@@ -115,6 +118,13 @@ class Fictbase_Admin {
 			return true;
 		}
 		return (int) $story->wp_author_id === get_current_user_id();
+	}
+
+	public function page_genres() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You do not have permission to access this page.', 'fictbase' ) );
+		}
+		include FICTBASE_PLUGIN_DIR . 'admin/views/genres.php';
 	}
 
 	public function page_analytics() {
@@ -222,6 +232,7 @@ class Fictbase_Admin {
 			'title'          => sanitize_text_field( wp_unslash( $_POST['title'] ?? '' ) ),
 			'content'        => wp_kses_post( wp_unslash( $_POST['chapter_content'] ?? '' ) ),
 			'recap'          => sanitize_textarea_field( wp_unslash( $_POST['recap'] ?? '' ) ),
+			'chapter_label'  => sanitize_text_field( wp_unslash( $_POST['chapter_label'] ?? '' ) ),
 			'chapter_status' => $chapter_status,
 			'is_premium'     => isset( $_POST['is_premium'] ) ? 1 : 0,
 			'scheduled_at'   => $scheduled_at,
@@ -336,6 +347,42 @@ class Fictbase_Admin {
 			exit;
 		}
 
+	}
+
+	public function save_genre() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Permission denied.', 'fictbase' ) );
+		}
+		check_admin_referer( 'fictbase_genre_nonce' );
+
+		$id   = isset( $_POST['genre_id'] ) ? absint( $_POST['genre_id'] ) : 0;
+		$data = [
+			'name'       => sanitize_text_field( wp_unslash( $_POST['name'] ?? '' ) ),
+			'icon'       => sanitize_text_field( wp_unslash( $_POST['icon'] ?? '' ) ),
+			'sort_order' => absint( $_POST['sort_order'] ?? 0 ),
+		];
+
+		if ( $id ) {
+			Fictbase_Genre::update( $id, $data );
+		} else {
+			Fictbase_Genre::create( $data );
+		}
+
+		wp_safe_redirect( add_query_arg( 'fb_saved', '1', admin_url( 'admin.php?page=fictbase-genres' ) ) );
+		exit;
+	}
+
+	public function delete_genre() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Permission denied.', 'fictbase' ) );
+		}
+		check_admin_referer( 'fictbase_delete_genre' );
+		$id = absint( $_POST['genre_id'] ?? 0 );
+		if ( $id ) {
+			Fictbase_Genre::delete( $id );
+		}
+		wp_safe_redirect( add_query_arg( 'fb_deleted', '1', admin_url( 'admin.php?page=fictbase-genres' ) ) );
+		exit;
 	}
 
 	// -------------------------------------------------------------------------

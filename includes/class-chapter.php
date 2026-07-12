@@ -106,6 +106,8 @@ class Fictbase_Chapter {
 
 		$slug = sanitize_title( $data['title'] ) . '-' . $chapter_number;
 
+		$label = isset( $data['chapter_label'] ) ? sanitize_text_field( $data['chapter_label'] ) : null;
+
 		$inserted = $wpdb->insert( self::table(), [
 			'story_id'       => absint( $data['story_id'] ),
 			'title'          => sanitize_text_field( $data['title'] ),
@@ -113,12 +115,13 @@ class Fictbase_Chapter {
 			'content'        => self::clean_content( wp_kses_post( $data['content'] ) ),
 			'recap'          => sanitize_textarea_field( $data['recap'] ),
 			'chapter_number' => $chapter_number,
+			'chapter_label'  => $label !== '' ? $label : null,
 			'chapter_status' => self::valid_status( $data['chapter_status'] ),
 			'is_premium'     => absint( $data['is_premium'] ),
 			'scheduled_at'   => $data['scheduled_at'] ?: null,
 			'published_at'   => $published_at,
 			'word_count'     => $word_count,
-		], [ '%d', '%s', '%s', '%s', '%s', '%d', '%s', '%d', '%s', '%s', '%d' ] );
+		], [ '%d', '%s', '%s', '%s', '%s', '%d', '%s', '%s', '%d', '%s', '%s', '%d' ] );
 
 		if ( $inserted === false ) {
 			return new WP_Error( 'db_insert_failed', __( 'Failed to save chapter. Please try again.', 'fictbase' ), [ 'db_error' => $wpdb->last_error ] );
@@ -185,6 +188,11 @@ class Fictbase_Chapter {
 		if ( isset( $data['is_premium'] ) ) {
 			$update['is_premium'] = $data['is_premium'] ? 1 : 0;
 			$formats[]            = '%d';
+		}
+		if ( array_key_exists( 'chapter_label', $data ) ) {
+			$label                  = sanitize_text_field( $data['chapter_label'] );
+			$update['chapter_label'] = $label !== '' ? $label : null;
+			$formats[]              = '%s';
 		}
 
 		$update['updated_at'] = current_time( 'mysql' );

@@ -7,8 +7,9 @@ $page_title   = $is_new ? __( 'Add New Story', 'fictbase' ) : __( 'Edit Story', 
 $back_url     = admin_url( 'admin.php?page=fictbase' );
 $chapters_url = $is_new ? '' : admin_url( 'admin.php?page=fictbase&action=chapters&story_id=' . $story->id );
 
-$genres = [ 'Fantasy', 'Romance', 'Sci-Fi', 'Horror', 'Mystery', 'Thriller', 'Historical Fiction', 'Literary Fiction', 'Adventure', 'Other' ];
-$genre_icons = [ 'Fantasy' => '🧙', 'Romance' => '💕', 'Sci-Fi' => '🚀', 'Horror' => '👻', 'Mystery' => '🔍', 'Thriller' => '⚡', 'Historical Fiction' => '🏛️', 'Literary Fiction' => '📖', 'Adventure' => '🗺️', 'Other' => '✨' ];
+$genre_rows  = Fictbase_Genre::get_all();
+$genres      = array_column( $genre_rows, 'name' );
+$genre_icons = array_column( $genre_rows, 'icon', 'name' );
 
 $saved = isset( $_GET['fb_saved'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 $error = isset( $_GET['fb_error'] ) ? sanitize_key( $_GET['fb_error'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended

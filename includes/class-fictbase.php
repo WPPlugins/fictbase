@@ -13,13 +13,16 @@ class Fictbase {
 		add_action( 'init',           [ $this, 'add_rewrite_rules' ] );
 		add_filter( 'query_vars',     [ $this, 'add_query_vars' ] );
 
+		require_once FICTBASE_PLUGIN_DIR . 'includes/class-genre.php';
 		require_once FICTBASE_PLUGIN_DIR . 'includes/class-story.php';
 		require_once FICTBASE_PLUGIN_DIR . 'includes/class-chapter.php';
 		require_once FICTBASE_PLUGIN_DIR . 'includes/class-analytics.php';
 		require_once FICTBASE_PLUGIN_DIR . 'includes/class-license.php';
 		require_once FICTBASE_PLUGIN_DIR . 'includes/class-api.php';
+		require_once FICTBASE_PLUGIN_DIR . 'includes/class-sitemap.php';
 
 		( new Fictbase_API() )->init();
+		( new Fictbase_Sitemap() )->init();
 
 		// Allow Pro plugin to hook in after core classes are loaded.
 		do_action( 'fictbase_loaded' );

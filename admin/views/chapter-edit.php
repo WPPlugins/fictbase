@@ -52,10 +52,14 @@ $current_recap    = $is_new ? '' : $chapter->recap;
 						<div class="postbox-header"><h2><?php echo esc_html__( 'Chapter Content', 'fictbase' ); ?></h2></div>
 						<div class="inside">
 							<input type="text" name="title" id="fb-chapter-title" class="widefat"
-								style="font-size:1.3em;padding:8px;margin-bottom:12px"
+								style="font-size:1.3em;padding:8px;margin-bottom:8px"
 								placeholder="<?php echo esc_attr__( 'Chapter Title', 'fictbase' ); ?>"
 								value="<?php echo $is_new ? '' : esc_attr( $chapter->title ); ?>"
 								required>
+							<input type="text" name="chapter_label" id="fb-chapter-label" class="widefat"
+								style="padding:6px 8px;margin-bottom:12px;font-size:0.9em;color:#555"
+								placeholder="<?php echo esc_attr__( 'Label override (optional) — e.g. Author\'s Note, Prologue, Chapter 3 Part 2', 'fictbase' ); ?>"
+								value="<?php echo $is_new ? '' : esc_attr( $chapter->chapter_label ?? '' ); ?>">
 							<?php
 							wp_editor(
 								$is_new ? '' : wp_kses_post( $chapter->content ),

@@ -4,7 +4,7 @@ Tags: fiction, web-novel, chapters, stories, writing
 Requires at least: 6.3
 Tested up to: 7.0
 Requires PHP: 8.0
-Stable tag: 2.2.17
+Stable tag: 2.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -113,6 +113,12 @@ The free plugin stores no visitor data. Pro's email subscriber feature stores em
 5. Custom CSS editor (Pro) — scoped CSS for story listing, story page, and chapter reader
 
 == Changelog ==
+
+= 2.3.0 =
+* Fix: story and chapter pages are now indexed by Google — registered a sitemap provider so all published stories and chapters appear in /wp-sitemap.xml and are picked up by SEO plugins (SiteSEO, Yoast, RankMath)
+* Feature: custom genres — admins can now add, edit, and delete genres from FICTBASE → Genres; Werewolf, Vampire, and any other category can be added; story edit screen loads genres dynamically
+* Feature: chapter label override — authors can set a custom label (e.g. Prologue, Author's Note, Chapter 3 Part 2) on any chapter; label appears in the chapter nav bar, breadcrumb, and table of contents instead of the default "Chapter N"
+* Fix: chapter reader pages now render the theme's full header and footer (including site navigation, branding, footer widgets, and social links) instead of a bare standalone HTML page
 
 = 2.2.17 =
 * Improvement: chapter list now shows 15 chapters by default with a "Show X more chapters" button — keeps story pages clean for stories with large chapter counts
