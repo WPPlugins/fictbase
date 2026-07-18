@@ -4,7 +4,7 @@ Tags: fiction, web-novel, chapters, stories, writing
 Requires at least: 6.3
 Tested up to: 7.0
 Requires PHP: 8.0
-Stable tag: 2.3.2
+Stable tag: 2.3.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -113,6 +113,9 @@ The free plugin stores no visitor data. Pro's email subscriber feature stores em
 5. Custom CSS editor (Pro) — scoped CSS for story listing, story page, and chapter reader
 
 == Changelog ==
+
+= 2.3.3 =
+* Fix: theme header and footer now render correctly on sites using Pagelayer — page-builder global header/footer conditions require a real WordPress post object; we now attach the front page (or any published page) as the queried object on all FICTBASE virtual pages so condition matching works
 
 = 2.3.2 =
 * Fix: Genres admin page layout corrected — genre list now appears on the left, Add/Edit form on the right; Blade-style comment syntax was being output as literal text and collapsing both panels into the right column

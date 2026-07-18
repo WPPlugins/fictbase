@@ -167,8 +167,9 @@ class Fictbase_Public {
 	/**
 	 * Make WordPress look like it's serving a singular page before get_header().
 	 * Page-builder themes (Elementor, PopularFX, Divi, etc.) check is_singular()
-	 * to decide whether to render their theme-builder header/footer templates.
-	 * Without this, our custom-routed virtual pages get the bare fallback header.
+	 * AND get_queried_object() to resolve their global header/footer conditions.
+	 * Without a real queried_object, Pagelayer skips its themed templates even
+	 * when is_singular() returns true.
 	 */
 	private function prepare_virtual_page( string $title = '' ): void {
 		global $wp_query;
@@ -177,6 +178,23 @@ class Fictbase_Public {
 		$wp_query->is_archive  = false;
 		$wp_query->is_home     = false;
 		$wp_query->is_404      = false;
+
+		// Attach a real WP_Post so page-builders can resolve header/footer conditions.
+		// Use the static front page if set, otherwise any published page.
+		if ( ! $wp_query->queried_object_id ) {
+			$page_id = (int) get_option( 'page_on_front' );
+			if ( ! $page_id ) {
+				$pages   = get_posts( [ 'post_type' => 'page', 'numberposts' => 1, 'post_status' => 'publish', 'fields' => 'ids' ] );
+				$page_id = $pages ? (int) $pages[0] : 0;
+			}
+			if ( $page_id ) {
+				$page_obj = get_post( $page_id );
+				if ( $page_obj ) {
+					$wp_query->queried_object    = $page_obj;
+					$wp_query->queried_object_id = $page_id;
+				}
+			}
+		}
 
 		if ( $title !== '' ) {
 			add_filter( 'document_title_parts', function( $parts ) use ( $title ) {
