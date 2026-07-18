@@ -3,7 +3,7 @@
  * Plugin Name:       FICTBASE
  * Plugin URI:        https://fictbase.com/docs
  * Description:       Publish serialized fiction on WordPress. Own your audience.
- * Version:           2.3.1
+ * Version:           2.3.2
  * Requires at least: 6.3
  * Requires PHP:      8.0
  * Author:            FICTBASE
@@ -16,7 +16,7 @@
 
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-define( 'FICTBASE_VERSION',    '2.3.1' );
+define( 'FICTBASE_VERSION',    '2.3.2' );
 define( 'FICTBASE_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FICTBASE_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 

@@ -16,23 +16,22 @@ $deleted = isset( $_GET['fb_deleted'] ); // phpcs:ignore WordPress.Security.Nonc
 		<div class="notice notice-success is-dismissible"><p><?php echo esc_html__( 'Genre deleted.', 'fictbase' ); ?></p></div>
 	<?php endif; ?>
 
-	<div style="display:grid; grid-template-columns:1fr 340px; gap:2rem; align-items:start; margin-top:1.5rem;">
+	<div style="display:flex; gap:2rem; margin-top:1.5rem; align-items:flex-start;">
 
-		{{-- Genre list --}}
-		<div>
+		<div style="flex:1; min-width:0;">
 			<table class="wp-list-table widefat fixed striped">
 				<thead>
 					<tr>
-						<th style="width:50px;"><?php echo esc_html__( 'Icon', 'fictbase' ); ?></th>
+						<th style="width:44px;"><?php echo esc_html__( 'Icon', 'fictbase' ); ?></th>
 						<th><?php echo esc_html__( 'Name', 'fictbase' ); ?></th>
-						<th style="width:80px;"><?php echo esc_html__( 'Order', 'fictbase' ); ?></th>
-						<th style="width:80px;"></th>
+						<th style="width:64px;"><?php echo esc_html__( 'Order', 'fictbase' ); ?></th>
+						<th style="width:120px;"></th>
 					</tr>
 				</thead>
 				<tbody>
 					<?php foreach ( $genres as $g ) : ?>
 					<tr>
-						<td style="font-size:1.4rem; text-align:center;"><?php echo esc_html( $g->icon ); ?></td>
+						<td style="font-size:1.25rem; text-align:center; line-height:1;"><?php echo esc_html( $g->icon ); ?></td>
 						<td><strong><?php echo esc_html( $g->name ); ?></strong></td>
 						<td><?php echo absint( $g->sort_order ); ?></td>
 						<td>
@@ -54,44 +53,55 @@ $deleted = isset( $_GET['fb_deleted'] ); // phpcs:ignore WordPress.Security.Nonc
 					<?php endforeach; ?>
 					<?php if ( empty( $genres ) ) : ?>
 					<tr><td colspan="4" style="text-align:center; color:#999; padding:2rem;">
-						<?php echo esc_html__( 'No genres yet. Add one on the right.', 'fictbase' ); ?>
+						<?php echo esc_html__( 'No genres yet. Add one using the form on the right.', 'fictbase' ); ?>
 					</td></tr>
 					<?php endif; ?>
 				</tbody>
 			</table>
 		</div>
 
-		{{-- Add / Edit form --}}
-		<div class="postbox" style="padding:1.25rem;">
-			<h2 class="hndle" id="fb-genre-form-title" style="padding:0 0 .75rem; border-bottom:1px solid #ddd; margin-bottom:1rem; font-size:1rem;">
-				<?php echo esc_html__( 'Add Genre', 'fictbase' ); ?>
-			</h2>
-			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-				<input type="hidden" name="action"   value="fictbase_save_genre">
-				<input type="hidden" name="genre_id" id="fb-genre-id" value="0">
-				<?php wp_nonce_field( 'fictbase_genre_nonce' ); ?>
+		<div style="width:300px; flex-shrink:0;">
+			<div class="postbox" style="padding:1.25rem; margin:0;">
+				<h2 id="fb-genre-form-title" style="font-size:1rem; margin:0 0 1rem; padding-bottom:.75rem; border-bottom:1px solid #ddd;">
+					<?php echo esc_html__( 'Add Genre', 'fictbase' ); ?>
+				</h2>
+				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+					<input type="hidden" name="action"   value="fictbase_save_genre">
+					<input type="hidden" name="genre_id" id="fb-genre-id" value="0">
+					<?php wp_nonce_field( 'fictbase_genre_nonce' ); ?>
 
-				<p>
-					<label for="fb-genre-name"><strong><?php echo esc_html__( 'Name', 'fictbase' ); ?></strong></label><br>
-					<input type="text" name="name" id="fb-genre-name" class="widefat" required
-						placeholder="<?php echo esc_attr__( 'e.g. Werewolf', 'fictbase' ); ?>">
-				</p>
-				<p>
-					<label for="fb-genre-icon"><strong><?php echo esc_html__( 'Icon (emoji)', 'fictbase' ); ?></strong></label><br>
-					<input type="text" name="icon" id="fb-genre-icon" class="widefat"
-						placeholder="🐺" maxlength="10">
-				</p>
-				<p>
-					<label for="fb-genre-order"><strong><?php echo esc_html__( 'Sort Order', 'fictbase' ); ?></strong></label><br>
-					<input type="number" name="sort_order" id="fb-genre-order" class="widefat" value="0" min="0">
-				</p>
+					<p style="margin-bottom:.75rem;">
+						<label for="fb-genre-name" style="display:block; font-weight:600; margin-bottom:.35rem;">
+							<?php echo esc_html__( 'Name', 'fictbase' ); ?>
+						</label>
+						<input type="text" name="name" id="fb-genre-name" class="widefat" required
+							placeholder="<?php echo esc_attr__( 'e.g. Dark Fantasy', 'fictbase' ); ?>">
+					</p>
+					<p style="margin-bottom:.75rem;">
+						<label for="fb-genre-icon" style="display:block; font-weight:600; margin-bottom:.35rem;">
+							<?php echo esc_html__( 'Icon (emoji)', 'fictbase' ); ?>
+						</label>
+						<input type="text" name="icon" id="fb-genre-icon" class="widefat"
+							placeholder="🐺" maxlength="10">
+					</p>
+					<p style="margin-bottom:1rem;">
+						<label for="fb-genre-order" style="display:block; font-weight:600; margin-bottom:.35rem;">
+							<?php echo esc_html__( 'Sort Order', 'fictbase' ); ?>
+						</label>
+						<input type="number" name="sort_order" id="fb-genre-order" class="widefat" value="0" min="0">
+					</p>
 
-				<div style="display:flex; gap:.5rem;">
-					<button type="submit" class="button button-primary"><?php echo esc_html__( 'Save Genre', 'fictbase' ); ?></button>
-					<button type="button" class="button" id="fb-genre-cancel" style="display:none;"
-						onclick="fbResetGenreForm()"><?php echo esc_html__( 'Cancel', 'fictbase' ); ?></button>
-				</div>
-			</form>
+					<div style="display:flex; gap:.5rem; flex-wrap:wrap;">
+						<button type="submit" class="button button-primary">
+							<?php echo esc_html__( 'Save Genre', 'fictbase' ); ?>
+						</button>
+						<button type="button" class="button" id="fb-genre-cancel" style="display:none;"
+							onclick="fbResetGenreForm()">
+							<?php echo esc_html__( 'Cancel', 'fictbase' ); ?>
+						</button>
+					</div>
+				</form>
+			</div>
 		</div>
 
 	</div>
