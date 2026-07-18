@@ -2,107 +2,86 @@
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 /**
- * Registers story and chapter URLs with WordPress's built-in sitemap API
- * (wp-sitemap.xml, available since WP 5.5). Works with any SEO plugin that
- * reads the core sitemap, including SiteSEO, Yoast, and RankMath.
+ * Outputs a standalone sitemap at /fictbase-sitemap.xml.
+ * Works independently of any SEO plugin — submit the URL directly to
+ * Google Search Console. The rewrite rule is registered in class-fictbase.php.
  */
 class Fictbase_Sitemap {
 
 	public function init(): void {
-		add_action( 'init', [ $this, 'register_providers' ] );
+		add_action( 'template_redirect', [ $this, 'maybe_output' ], 1 );
+		add_action( 'admin_notices',     [ $this, 'admin_notice' ] );
 	}
 
-	public function register_providers(): void {
-		$registry = wp_sitemaps_get_server()->registry;
-		$registry->add_provider( 'fictbase-stories',  new Fictbase_Sitemap_Stories_Provider() );
-		$registry->add_provider( 'fictbase-chapters', new Fictbase_Sitemap_Chapters_Provider() );
-	}
-}
-
-class Fictbase_Sitemap_Stories_Provider extends WP_Sitemaps_Provider {
-
-	public function __construct() {
-		$this->name        = 'fictbase-stories';
-		$this->object_type = 'fictbase_story';
-	}
-
-	public function get_url_list( $page_num, $object_subtype = '' ): array {
-		global $wpdb;
-		$per_page = $this->get_max_num_urls();
-		$offset   = ( $page_num - 1 ) * $per_page;
-		$table    = $wpdb->prefix . 'fictbase_stories';
-
-		$rows = $wpdb->get_results( $wpdb->prepare(
-			"SELECT slug, updated_at FROM {$table}
-			 WHERE story_status IN ('ongoing','completed')
-			 ORDER BY id ASC LIMIT %d OFFSET %d",
-			$per_page, $offset
-		) );
-
-		$urls = [];
-		foreach ( $rows as $row ) {
-			$urls[] = [
-				'loc'     => home_url( '/story/' . rawurlencode( $row->slug ) . '/' ),
-				'lastmod' => $row->updated_at ? gmdate( 'c', strtotime( $row->updated_at ) ) : '',
-			];
+	public function maybe_output(): void {
+		if ( ! get_query_var( 'fictbase_sitemap' ) ) {
+			return;
 		}
-		return $urls;
-	}
 
-	public function get_max_num_pages( $object_subtype = '' ): int {
 		global $wpdb;
-		$table = $wpdb->prefix . 'fictbase_stories';
-		$count = (int) $wpdb->get_var(
-			"SELECT COUNT(*) FROM {$table} WHERE story_status IN ('ongoing','completed')"
+		$st = $wpdb->prefix . 'fictbase_stories';
+		$ct = $wpdb->prefix . 'fictbase_chapters';
+
+		header( 'Content-Type: application/xml; charset=UTF-8' );
+		header( 'X-Robots-Tag: noindex' );
+
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+		echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+
+		$stories = $wpdb->get_results(
+			"SELECT slug, updated_at FROM {$st}
+			 WHERE story_status IN ('ongoing','completed')
+			 ORDER BY id ASC"
 		);
-		return (int) ceil( $count / $this->get_max_num_urls() );
-	}
-}
+		foreach ( $stories as $s ) {
+			echo '<url>';
+			echo '<loc>' . esc_url( home_url( '/story/' . $s->slug . '/' ) ) . '</loc>';
+			if ( $s->updated_at ) {
+				echo '<lastmod>' . esc_xml( gmdate( 'c', strtotime( $s->updated_at ) ) ) . '</lastmod>';
+			}
+			echo '<changefreq>weekly</changefreq>';
+			echo '</url>' . "\n";
+		}
 
-class Fictbase_Sitemap_Chapters_Provider extends WP_Sitemaps_Provider {
-
-	public function __construct() {
-		$this->name        = 'fictbase-chapters';
-		$this->object_type = 'fictbase_chapter';
-	}
-
-	public function get_url_list( $page_num, $object_subtype = '' ): array {
-		global $wpdb;
-		$per_page  = $this->get_max_num_urls();
-		$offset    = ( $page_num - 1 ) * $per_page;
-		$ct        = $wpdb->prefix . 'fictbase_chapters';
-		$st        = $wpdb->prefix . 'fictbase_stories';
-
-		$rows = $wpdb->get_results( $wpdb->prepare(
+		$chapters = $wpdb->get_results(
 			"SELECT c.chapter_number, c.updated_at, s.slug AS story_slug
 			 FROM {$ct} c
 			 INNER JOIN {$st} s ON s.id = c.story_id
 			 WHERE c.chapter_status = 'published'
 			   AND s.story_status IN ('ongoing','completed')
-			 ORDER BY c.id ASC LIMIT %d OFFSET %d",
-			$per_page, $offset
-		) );
-
-		$urls = [];
-		foreach ( $rows as $row ) {
-			$urls[] = [
-				'loc'     => home_url( '/story/' . rawurlencode( $row->story_slug ) . '/chapter/' . absint( $row->chapter_number ) . '/' ),
-				'lastmod' => $row->updated_at ? gmdate( 'c', strtotime( $row->updated_at ) ) : '',
-			];
+			 ORDER BY c.id ASC"
+		);
+		foreach ( $chapters as $c ) {
+			echo '<url>';
+			echo '<loc>' . esc_url( home_url( '/story/' . $c->story_slug . '/chapter/' . absint( $c->chapter_number ) . '/' ) ) . '</loc>';
+			if ( $c->updated_at ) {
+				echo '<lastmod>' . esc_xml( gmdate( 'c', strtotime( $c->updated_at ) ) ) . '</lastmod>';
+			}
+			echo '<changefreq>monthly</changefreq>';
+			echo '</url>' . "\n";
 		}
-		return $urls;
+
+		echo '</urlset>';
+		exit;
 	}
 
-	public function get_max_num_pages( $object_subtype = '' ): int {
-		global $wpdb;
-		$ct    = $wpdb->prefix . 'fictbase_chapters';
-		$st    = $wpdb->prefix . 'fictbase_stories';
-		$count = (int) $wpdb->get_var(
-			"SELECT COUNT(*) FROM {$ct} c
-			 INNER JOIN {$st} s ON s.id = c.story_id
-			 WHERE c.chapter_status = 'published'
-			   AND s.story_status IN ('ongoing','completed')"
-		);
-		return (int) ceil( $count / $this->get_max_num_urls() );
+	/** Show the sitemap URL on every FICTBASE admin screen. */
+	public function admin_notice(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		$screen = get_current_screen();
+		if ( ! $screen || strpos( $screen->id, 'fictbase' ) === false ) {
+			return;
+		}
+		$url = home_url( '/fictbase-sitemap.xml' );
+		?>
+		<div class="notice notice-info" style="display:flex;align-items:center;gap:.75rem;">
+			<strong><?php echo esc_html__( 'FICTBASE Sitemap:', 'fictbase' ); ?></strong>
+			<code><?php echo esc_url( $url ); ?></code>
+			<span style="color:#555;">— <?php echo esc_html__( 'Submit this URL to Google Search Console to get your stories and chapters indexed.', 'fictbase' ); ?></span>
+		</div>
+		<?php
 	}
 }

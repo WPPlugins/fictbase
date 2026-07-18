@@ -65,6 +65,7 @@ class Fictbase_Public {
 			$this->enqueue_assets_once();
 			$theme_class = $this->get_theme_class();
 			wp_add_inline_script( 'fictbase-reader', '(function(){var btn=document.getElementById("fb-bm-back");if(btn&&document.referrer&&document.referrer.indexOf(window.location.hostname)!==-1){btn.addEventListener("click",function(e){e.preventDefault();history.back();});}})();' );
+			$this->prepare_virtual_page( __( 'My Bookmarks', 'fictbase' ) );
 			get_header();
 			if ( Fictbase_License::is_pro_active() ) {
 				do_action( 'fictbase_render_bookmarks_page' );
@@ -93,6 +94,7 @@ class Fictbase_Public {
 			$genres  = Fictbase_Story::get_genres();
 			$pages   = (int) ceil( $total / $per_page );
 			$theme_class = $this->get_theme_class();
+			$this->prepare_virtual_page( __( 'Stories', 'fictbase' ) );
 			get_header();
 			include FICTBASE_PLUGIN_DIR . 'public/views/stories-archive.php';
 			get_footer();
@@ -140,20 +142,16 @@ class Fictbase_Public {
 				'chapterTitle'  => $chapter->title,
 			] ) . ';', 'before' );
 
-			// Inject reader body class and set page title for chapter pages.
 			add_filter( 'body_class', function( $classes ) {
 				$classes[] = 'fictbase-reader-page';
 				return $classes;
 			} );
-			add_filter( 'document_title_parts', function( $parts ) use ( $chapter, $story ) {
-				$parts['title'] = $chapter->title . ' — ' . $story->title;
-				return $parts;
-			} );
-
+			$this->prepare_virtual_page( $chapter->title . ' — ' . $story->title );
 			get_header();
 			include FICTBASE_PLUGIN_DIR . 'public/views/chapter-single.php';
 			get_footer();
 		} else {
+			$this->prepare_virtual_page( $story->title );
 			get_header();
 			include FICTBASE_PLUGIN_DIR . 'public/views/story-single.php';
 			get_footer();
@@ -164,6 +162,28 @@ class Fictbase_Public {
 	private function get_theme_class(): string {
 		$settings = $this->get_settings();
 		return 'fb-theme-' . sanitize_html_class( $settings['theme'] );
+	}
+
+	/**
+	 * Make WordPress look like it's serving a singular page before get_header().
+	 * Page-builder themes (Elementor, PopularFX, Divi, etc.) check is_singular()
+	 * to decide whether to render their theme-builder header/footer templates.
+	 * Without this, our custom-routed virtual pages get the bare fallback header.
+	 */
+	private function prepare_virtual_page( string $title = '' ): void {
+		global $wp_query;
+		$wp_query->is_singular = true;
+		$wp_query->is_page     = true;
+		$wp_query->is_archive  = false;
+		$wp_query->is_home     = false;
+		$wp_query->is_404      = false;
+
+		if ( $title !== '' ) {
+			add_filter( 'document_title_parts', function( $parts ) use ( $title ) {
+				$parts['title'] = $title;
+				return $parts;
+			} );
+		}
 	}
 
 	// -------------------------------------------------------------------------

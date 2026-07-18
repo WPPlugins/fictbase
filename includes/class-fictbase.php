@@ -62,6 +62,11 @@ class Fictbase {
 			'index.php?fictbase_stories=1',
 			'top'
 		);
+		add_rewrite_rule(
+			'^fictbase-sitemap\.xml$',
+			'index.php?fictbase_sitemap=1',
+			'top'
+		);
 	}
 
 	public function add_query_vars( $vars ) {
@@ -69,6 +74,7 @@ class Fictbase {
 		$vars[] = 'fictbase_chapter';
 		$vars[] = 'fictbase_bookmarks';
 		$vars[] = 'fictbase_stories';
+		$vars[] = 'fictbase_sitemap';
 		return $vars;
 	}
 

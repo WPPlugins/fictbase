@@ -4,7 +4,7 @@ Tags: fiction, web-novel, chapters, stories, writing
 Requires at least: 6.3
 Tested up to: 7.0
 Requires PHP: 8.0
-Stable tag: 2.3.0
+Stable tag: 2.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -113,6 +113,10 @@ The free plugin stores no visitor data. Pro's email subscriber feature stores em
 5. Custom CSS editor (Pro) — scoped CSS for story listing, story page, and chapter reader
 
 == Changelog ==
+
+= 2.3.1 =
+* Fix: sitemap now outputs at /fictbase-sitemap.xml independently of any SEO plugin — submit that URL directly to Google Search Console; the previous approach registered with WP core's sitemap which SiteSEO and similar plugins replace entirely
+* Fix: theme header and footer now render correctly on all FICTBASE pages (stories archive, story page, chapter reader) — page-builder themes like PopularFX and Elementor check is_singular() before rendering their designed header/footer templates; we now set that flag on all our virtual pages
 
 = 2.3.0 =
 * Fix: story and chapter pages are now indexed by Google — registered a sitemap provider so all published stories and chapters appear in /wp-sitemap.xml and are picked up by SEO plugins (SiteSEO, Yoast, RankMath)
