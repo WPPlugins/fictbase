@@ -13,14 +13,24 @@ class Fictbase_Story {
 		return $wpdb->prefix . 'fictbase_chapters';
 	}
 
-	/** Return all stories (with chapter_count). Supports status, genre, limit, offset filters. */
+	/**
+	 * Return all stories (with chapter_count). Supports status, genre, limit,
+	 * offset filters.
+	 *
+	 * 'status'   — a single status, or '' for no filter (admin listings).
+	 * 'statuses' — an array of statuses to restrict to. Anything facing the
+	 *              public must pass public_statuses() here: with no status
+	 *              filter at all this returns drafts too, which is how the
+	 *              stories archive was listing unpublished work.
+	 */
 	public static function get_all( $args = [] ) {
 		global $wpdb;
 		$args = wp_parse_args( $args, [
-			'status' => '',
-			'genre'  => '',
-			'limit'  => 100,
-			'offset' => 0,
+			'status'   => '',
+			'statuses' => [],
+			'genre'    => '',
+			'limit'    => 100,
+			'offset'   => 0,
 		] );
 
 		$t      = self::table();
@@ -31,6 +41,10 @@ class Fictbase_Story {
 		if ( ! empty( $args['status'] ) ) {
 			$where[]  = 's.story_status = %s';
 			$params[] = sanitize_text_field( $args['status'] );
+		} elseif ( ! empty( $args['statuses'] ) ) {
+			$list        = array_map( 'sanitize_text_field', (array) $args['statuses'] );
+			$where[]     = 's.story_status IN ( ' . implode( ', ', array_fill( 0, count( $list ), '%s' ) ) . ' )';
+			$params      = array_merge( $params, $list );
 		}
 		if ( ! empty( $args['genre'] ) ) {
 			$where[]  = 's.genre = %s';
@@ -54,7 +68,7 @@ class Fictbase_Story {
 	/** Count stories matching optional status/genre filters (for pagination). */
 	public static function get_count( $args = [] ) {
 		global $wpdb;
-		$args  = wp_parse_args( $args, [ 'status' => '', 'genre' => '' ] );
+		$args  = wp_parse_args( $args, [ 'status' => '', 'statuses' => [], 'genre' => '' ] );
 		$t     = self::table();
 		$where = [];
 		$params = [];
@@ -62,6 +76,11 @@ class Fictbase_Story {
 		if ( ! empty( $args['status'] ) ) {
 			$where[]  = 'story_status = %s';
 			$params[] = sanitize_text_field( $args['status'] );
+		} elseif ( ! empty( $args['statuses'] ) ) {
+			// Must mirror get_all, or the pager counts rows the list never shows.
+			$list    = array_map( 'sanitize_text_field', (array) $args['statuses'] );
+			$where[] = 'story_status IN ( ' . implode( ', ', array_fill( 0, count( $list ), '%s' ) ) . ' )';
+			$params  = array_merge( $params, $list );
 		}
 		if ( ! empty( $args['genre'] ) ) {
 			$where[]  = 'genre = %s';
@@ -84,6 +103,34 @@ class Fictbase_Story {
 		$t = self::table();
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		return $wpdb->get_col( "SELECT DISTINCT genre FROM {$t} WHERE genre != '' AND genre IS NOT NULL ORDER BY genre ASC" ) ?: [];
+	}
+
+	/**
+	 * Story statuses a logged-out visitor is allowed to see.
+	 *
+	 * Everything except 'draft'. Kept here rather than repeated at each call
+	 * site so the REST API, the archive and the single-story route cannot
+	 * drift apart -- they did, and drafts were readable through all three.
+	 */
+	public static function public_statuses(): array {
+		return [ 'ongoing', 'completed', 'hiatus' ];
+	}
+
+	/**
+	 * May the current user view this story?
+	 *
+	 * Mirrors how WordPress treats a draft post: hidden from visitors, visible
+	 * to anyone who can edit content. Takes a row (or null) so callers can pass
+	 * a lookup result straight in.
+	 */
+	public static function is_viewable( $story ): bool {
+		if ( ! $story || empty( $story->story_status ) ) {
+			return false;
+		}
+		if ( in_array( $story->story_status, self::public_statuses(), true ) ) {
+			return true;
+		}
+		return current_user_can( 'edit_posts' );
 	}
 
 	public static function get_by_id( $id ) {

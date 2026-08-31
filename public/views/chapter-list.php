@@ -21,12 +21,13 @@ $hidden_count = $has_more ? $total - $initial_show : 0;
 		$url       = home_url( '/story/' . $story->slug . '/chapter/' . $ch->chapter_number . '/' );
 		$read_mins = max( 1, (int) ceil( $ch->word_count / 200 ) );
 		$hidden    = $has_more && $i >= $initial_show ? ' fb-chapter-ol__item--hidden' : '';
+		$has_label = ! empty( $ch->chapter_label );
 	?>
 	<li class="fb-chapter-ol__item<?php echo esc_attr( $hidden ); ?>">
 		<a href="<?php echo esc_url( $url ); ?>" class="fb-chapter-ol__link">
-			<span class="fb-chapter-ol__num">
-				<?php echo ! empty( $ch->chapter_label ) ? esc_html( $ch->chapter_label ) : absint( $ch->chapter_number ); ?>
-			</span>
+			<span class="fb-chapter-ol__num<?php echo $has_label ? ' fb-chapter-ol__num--label' : ''; ?>"><?php
+				echo $has_label ? esc_html( $ch->chapter_label ) : absint( $ch->chapter_number );
+			?></span>
 			<span class="fb-chapter-ol__body">
 				<span class="fb-chapter-ol__title"><?php echo esc_html( $ch->title ); ?></span>
 				<span class="fb-chapter-ol__meta">

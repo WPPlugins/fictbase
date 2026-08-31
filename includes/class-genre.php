@@ -3,6 +3,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 
 class Fictbase_Genre {
 
+	/** Table name is built from $wpdb->prefix alone -- it never contains input. */
 	private static function table(): string {
 		global $wpdb;
 		return $wpdb->prefix . 'fictbase_genres';
@@ -10,16 +11,16 @@ class Fictbase_Genre {
 
 	public static function get_all(): array {
 		global $wpdb;
-		return $wpdb->get_results(
-			'SELECT * FROM ' . self::table() . ' ORDER BY sort_order ASC, name ASC'
-		) ?: [];
+		$t = self::table();
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		return $wpdb->get_results( "SELECT * FROM {$t} ORDER BY sort_order ASC, name ASC" ) ?: [];
 	}
 
 	public static function get_by_id( int $id ): ?object {
 		global $wpdb;
-		return $wpdb->get_row( $wpdb->prepare(
-			'SELECT * FROM ' . self::table() . ' WHERE id = %d', $id
-		) ) ?: null;
+		$t = self::table();
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$t} WHERE id = %d", $id ) ) ?: null;
 	}
 
 	public static function create( array $data ): int|WP_Error {
@@ -71,9 +72,9 @@ class Fictbase_Genre {
 		$slug = $base;
 		$i    = 1;
 		while ( true ) {
-			$row = $wpdb->get_var( $wpdb->prepare(
-				'SELECT id FROM ' . self::table() . ' WHERE slug = %s', $slug
-			) );
+			$t = self::table();
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$row = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$t} WHERE slug = %s", $slug ) );
 			if ( ! $row || (int) $row === $exclude_id ) break;
 			$slug = $base . '-' . ( ++$i );
 		}

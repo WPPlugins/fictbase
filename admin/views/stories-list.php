@@ -11,6 +11,9 @@ if ( isset( $_GET['fb_saved'] ) ) { // phpcs:ignore WordPress.Security.NonceVeri
 } elseif ( isset( $_GET['fb_deleted'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 	$notice = '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Story deleted.', 'fictbase' ) . '</p></div>';
 } elseif ( isset( $_GET['fb_imported'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	// Read-only: the flag only picks which success notice to render, so there
+	// is no state change to protect with a nonce.
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 	$imported = Fictbase_Story::get_by_id( absint( $_GET['fb_imported'] ) );
 	$title    = $imported ? esc_html( $imported->title ) : esc_html__( 'Story', 'fictbase' );
 	$chapters_url = $imported ? admin_url( 'admin.php?page=fictbase&action=chapters&story_id=' . absint( $imported->id ) ) : '';

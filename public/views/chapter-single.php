@@ -48,7 +48,13 @@ $author    = get_userdata( $story->wp_author_id );
 		[ 'label' => __( 'Home', 'fictbase' ),    'url' => home_url( '/' ) ],
 		[ 'label' => __( 'Stories', 'fictbase' ), 'url' => home_url( '/stories/' ) ],
 		[ 'label' => $story->title,               'url' => $story_url ],
-		[ 'label' => ! empty( $chapter->chapter_label ) ? $chapter->chapter_label . ': ' . $chapter->title : sprintf( __( 'Ch.%1$d: %2$s', 'fictbase' ), absint( $chapter->chapter_number ), $chapter->title ), 'url' => '' ],
+		[
+			'label' => ! empty( $chapter->chapter_label )
+				? $chapter->chapter_label . ': ' . $chapter->title
+				/* translators: 1: chapter number, 2: chapter title */
+				: sprintf( __( 'Ch.%1$d: %2$s', 'fictbase' ), absint( $chapter->chapter_number ), $chapter->title ),
+			'url'   => '',
+		],
 	];
 	include FICTBASE_PLUGIN_DIR . 'public/views/partials/breadcrumb.php';
 	?>

@@ -28,6 +28,9 @@ class Fictbase_Public {
 		$atts     = shortcode_atts( [ 'id' => 0 ], $atts, 'fictbase_story' );
 		$story_id = absint( $atts['id'] );
 		$story    = $story_id ? Fictbase_Story::get_by_id( $story_id ) : null;
+		// A draft embedded by id renders as absent rather than as content. The
+		// view already handles a null story, so this needs no template change.
+		$story    = Fictbase_Story::is_viewable( $story ) ? $story : null;
 		$this->enqueue_assets_once();
 		// bookmark data injected by Pro plugin via 'fictbase_story_bookmark' filter
 		$bookmark = apply_filters( 'fictbase_story_bookmark', null, $story );
@@ -40,6 +43,7 @@ class Fictbase_Public {
 		$atts     = shortcode_atts( [ 'story_id' => 0 ], $atts, 'fictbase_chapters' );
 		$story_id = absint( $atts['story_id'] );
 		$story    = $story_id ? Fictbase_Story::get_by_id( $story_id ) : null;
+		$story    = Fictbase_Story::is_viewable( $story ) ? $story : null;
 		$this->enqueue_assets_once();
 		ob_start();
 		include FICTBASE_PLUGIN_DIR . 'public/views/chapter-list.php';
@@ -86,11 +90,19 @@ class Fictbase_Public {
 			$genre  = isset( $_GET['genre']  ) ? sanitize_text_field( wp_unslash( $_GET['genre']  ) ) : '';
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			$status = isset( $_GET['status'] ) ? sanitize_text_field( wp_unslash( $_GET['status'] ) ) : '';
+			// Only ever filter by a status a visitor is allowed to see. Without
+			// this, ?status=draft listed every unpublished story on the site.
+			if ( ! in_array( $status, Fictbase_Story::public_statuses(), true ) ) {
+				$status = '';
+			}
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			$paged  = max( 1, absint( $_GET['paged'] ?? 1 ) );
 			$offset  = ( $paged - 1 ) * $per_page;
-			$stories = Fictbase_Story::get_all( [ 'genre' => $genre, 'status' => $status, 'limit' => $per_page, 'offset' => $offset ] );
-			$total   = Fictbase_Story::get_count( [ 'genre' => $genre, 'status' => $status ] );
+			// statuses[] is the floor: with no status chosen the archive still
+			// only ever lists publicly visible stories, never drafts.
+			$public_only = [ 'genre' => $genre, 'status' => $status, 'statuses' => Fictbase_Story::public_statuses() ];
+			$stories = Fictbase_Story::get_all( $public_only + [ 'limit' => $per_page, 'offset' => $offset ] );
+			$total   = Fictbase_Story::get_count( $public_only );
 			$genres  = Fictbase_Story::get_genres();
 			$pages   = (int) ceil( $total / $per_page );
 			$theme_class = $this->get_theme_class();
@@ -109,7 +121,9 @@ class Fictbase_Public {
 		}
 
 		$story = Fictbase_Story::get_by_slug( $story_slug );
-		if ( ! $story ) {
+		// A draft answers 404 exactly as an unknown slug does, so the URL does
+		// not reveal that an unpublished story exists at that address.
+		if ( ! Fictbase_Story::is_viewable( $story ) ) {
 			global $wp_query;
 			$wp_query->set_404();
 			status_header( 404 );

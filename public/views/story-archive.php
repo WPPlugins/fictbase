@@ -1,5 +1,9 @@
 <?php if ( ! defined( 'ABSPATH' ) ) exit; ?>
-<?php $stories = Fictbase_Story::get_all( [ 'status' => '' ] ); ?>
+<?php
+// Public listing: publicly visible stories only. This passed status => '',
+// which applies no filter at all and so included every draft on the site.
+$stories = Fictbase_Story::get_all( [ 'statuses' => Fictbase_Story::public_statuses() ] );
+?>
 
 <div class="fictbase-stories">
 	<?php if ( empty( $stories ) ) : ?>

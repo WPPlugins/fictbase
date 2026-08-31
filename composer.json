@@ -1,6 +1,0 @@
-{
-    "name": "fictbase/fictbase",
-    "description": "FICTBASE WordPress Plugin",
-    "type": "wordpress-plugin",
-    "require": {}
-}

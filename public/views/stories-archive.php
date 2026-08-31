@@ -14,8 +14,10 @@
 
 $base_url = home_url( '/stories/' );
 
-if ( ! function_exists( 'fb_stories_filter_url' ) ) {
-	function fb_stories_filter_url( $new_args, $base_url, $genre, $status, $paged ) {
+// Guarded: this view can be included more than once on a page that uses
+// several shortcodes, and a bare declaration would fatal on the second pass.
+if ( ! function_exists( 'fictbase_stories_filter_url' ) ) {
+	function fictbase_stories_filter_url( $new_args, $base_url, $genre, $status, $paged ) {
 		$args = array_filter( array_merge(
 			[ 'genre' => $genre, 'status' => $status, 'paged' => $paged > 1 ? $paged : '' ],
 			$new_args
@@ -53,12 +55,12 @@ if ( ! function_exists( 'fb_stories_filter_url' ) ) {
 		<!-- Genre pills -->
 		<?php if ( $genres ) : ?>
 		<div class="fb-filter-group">
-			<a href="<?php echo esc_url( fb_stories_filter_url( [ 'genre' => '', 'paged' => '' ], $base_url, $genre, $status, 1 ) ); ?>"
+			<a href="<?php echo esc_url( fictbase_stories_filter_url( [ 'genre' => '', 'paged' => '' ], $base_url, $genre, $status, 1 ) ); ?>"
 				class="fb-filter-pill <?php echo ! $genre ? 'fb-filter-pill--active' : ''; ?>">
 				<?php echo esc_html__( 'All genres', 'fictbase' ); ?>
 			</a>
 			<?php foreach ( $genres as $g ) : ?>
-			<a href="<?php echo esc_url( fb_stories_filter_url( [ 'genre' => $g, 'paged' => '' ], $base_url, $genre, $status, 1 ) ); ?>"
+			<a href="<?php echo esc_url( fictbase_stories_filter_url( [ 'genre' => $g, 'paged' => '' ], $base_url, $genre, $status, 1 ) ); ?>"
 				class="fb-filter-pill <?php echo ( $genre === $g ) ? 'fb-filter-pill--active' : ''; ?>">
 				<?php echo esc_html( $g ); ?>
 			</a>
@@ -75,7 +77,7 @@ if ( ! function_exists( 'fb_stories_filter_url' ) ) {
 				'completed' => __( 'Completed', 'fictbase' ),
 			];
 			foreach ( $statuses as $sv => $sl ) : ?>
-			<a href="<?php echo esc_url( fb_stories_filter_url( [ 'status' => $sv, 'paged' => '' ], $base_url, $genre, $status, 1 ) ); ?>"
+			<a href="<?php echo esc_url( fictbase_stories_filter_url( [ 'status' => $sv, 'paged' => '' ], $base_url, $genre, $status, 1 ) ); ?>"
 				class="fb-filter-pill fb-filter-pill--sm <?php echo ( $status === $sv ) ? 'fb-filter-pill--active' : ''; ?>">
 				<?php echo esc_html( $sl ); ?>
 			</a>
@@ -138,7 +140,7 @@ if ( ! function_exists( 'fb_stories_filter_url' ) ) {
 	<?php if ( $pages > 1 ) : ?>
 	<nav class="fb-pagination" aria-label="<?php echo esc_attr__( 'Stories pagination', 'fictbase' ); ?>">
 		<?php if ( $paged > 1 ) : ?>
-		<a href="<?php echo esc_url( fb_stories_filter_url( [ 'paged' => $paged - 1 ], $base_url, $genre, $status, $paged ) ); ?>"
+		<a href="<?php echo esc_url( fictbase_stories_filter_url( [ 'paged' => $paged - 1 ], $base_url, $genre, $status, $paged ) ); ?>"
 			class="fb-pagination__btn fb-pagination__btn--prev" aria-label="<?php echo esc_attr__( 'Previous page', 'fictbase' ); ?>">
 			&larr; <?php echo esc_html__( 'Previous', 'fictbase' ); ?>
 		</a>
@@ -151,7 +153,7 @@ if ( ! function_exists( 'fb_stories_filter_url' ) ) {
 		</span>
 
 		<?php if ( $paged < $pages ) : ?>
-		<a href="<?php echo esc_url( fb_stories_filter_url( [ 'paged' => $paged + 1 ], $base_url, $genre, $status, $paged ) ); ?>"
+		<a href="<?php echo esc_url( fictbase_stories_filter_url( [ 'paged' => $paged + 1 ], $base_url, $genre, $status, $paged ) ); ?>"
 			class="fb-pagination__btn fb-pagination__btn--next" aria-label="<?php echo esc_attr__( 'Next page', 'fictbase' ); ?>">
 			<?php echo esc_html__( 'Next', 'fictbase' ); ?> &rarr;
 		</a>

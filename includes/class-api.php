@@ -62,14 +62,27 @@ class Fictbase_API {
 	}
 
 	public function get_stories( WP_REST_Request $request ) {
-		$stories = Fictbase_Story::get_all( [ 'status' => 'ongoing', 'limit' => 20 ] );
+		// Every publicly visible status, not just 'ongoing' -- a completed story
+		// is exactly what a reader is most likely to be looking for.
+		$stories = Fictbase_Story::get_all( [
+			'statuses' => Fictbase_Story::public_statuses(),
+			'limit'    => 20,
+		] );
 		$data    = array_map( [ $this, 'format_story' ], $stories );
 		return rest_ensure_response( $data );
 	}
 
+	/**
+	 * These routes are intentionally public -- they serve published fiction to
+	 * readers, which is the whole point of the plugin -- so the permission
+	 * callback stays __return_true and the visibility check lives here, on the
+	 * row that was actually fetched. A draft answers 404, exactly as an
+	 * unknown id does, so the endpoint does not confirm that a hidden story
+	 * exists.
+	 */
 	public function get_story( WP_REST_Request $request ) {
 		$story = Fictbase_Story::get_by_id( $request['id'] );
-		if ( ! $story ) {
+		if ( ! Fictbase_Story::is_viewable( $story ) ) {
 			return new WP_Error( 'not_found', __( 'Story not found.', 'fictbase' ), [ 'status' => 404 ] );
 		}
 		return rest_ensure_response( $this->format_story( $story ) );
@@ -77,7 +90,9 @@ class Fictbase_API {
 
 	public function get_story_chapters( WP_REST_Request $request ) {
 		$story = Fictbase_Story::get_by_id( $request['id'] );
-		if ( ! $story ) {
+		// Published chapters of an unpublished story are still unpublished
+		// work. The parent has to be checked, not just the chapters.
+		if ( ! Fictbase_Story::is_viewable( $story ) ) {
 			return new WP_Error( 'not_found', __( 'Story not found.', 'fictbase' ), [ 'status' => 404 ] );
 		}
 		$chapters = Fictbase_Chapter::get_by_story( $request['id'], true );
@@ -87,7 +102,7 @@ class Fictbase_API {
 
 	public function get_chapter( WP_REST_Request $request ) {
 		$chapter = Fictbase_Chapter::get_by_id( $request['id'] );
-		if ( ! $chapter || $chapter->chapter_status !== 'published' ) {
+		if ( ! $this->chapter_is_readable( $chapter ) ) {
 			return new WP_Error( 'not_found', __( 'Chapter not found.', 'fictbase' ), [ 'status' => 404 ] );
 		}
 		return rest_ensure_response( $this->format_chapter_full( $chapter ) );
@@ -95,11 +110,25 @@ class Fictbase_API {
 
 	public function track_view( WP_REST_Request $request ) {
 		$chapter = Fictbase_Chapter::get_by_id( $request['id'] );
-		if ( ! $chapter || $chapter->chapter_status !== 'published' ) {
+		if ( ! $this->chapter_is_readable( $chapter ) ) {
 			return new WP_Error( 'not_found', __( 'Chapter not found.', 'fictbase' ), [ 'status' => 404 ] );
 		}
 		Fictbase_Analytics::track_view( $request['id'] );
 		return rest_ensure_response( [ 'success' => true ] );
+	}
+
+	/**
+	 * A chapter is readable when it is published *and* its story is visible.
+	 *
+	 * Checking only the chapter was not enough: a published chapter belonging
+	 * to a draft story is still unreleased work, and both of these routes
+	 * previously served it.
+	 */
+	private function chapter_is_readable( $chapter ): bool {
+		if ( ! $chapter || $chapter->chapter_status !== 'published' ) {
+			return false;
+		}
+		return Fictbase_Story::is_viewable( Fictbase_Story::get_by_id( $chapter->story_id ) );
 	}
 
 	public function drip_fire_permission( WP_REST_Request $request ): bool {
@@ -121,7 +150,7 @@ class Fictbase_API {
 			'id'          => (int) $story->id,
 			'title'       => $story->title,
 			'slug'        => $story->slug,
-			'description' => $story->description,
+			'description' => wp_strip_all_tags( $story->description ?? '' ),
 			'cover_image' => $story->cover_image_url,
 			'genre'       => $story->genre,
 			'status'      => $story->story_status,

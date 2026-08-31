@@ -2,9 +2,9 @@
 Contributors: fictbase09
 Tags: fiction, web-novel, chapters, stories, writing
 Requires at least: 6.3
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 2.3.3
+Stable tag: 2.3.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -102,7 +102,7 @@ Yes. FICTBASE injects its own CSS only on story and chapter pages. Your existing
 Go to **FICTBASE → Settings**. You can choose light/dark/auto theme, font size, reading width, and add custom CSS. For deeper changes, copy the template files from the plugin's `public/views/` folder into a `fictbase/` subfolder in your theme.
 
 = Is this GDPR-friendly? =
-The free plugin stores no visitor data. Pro's email subscriber feature stores email addresses in your own WordPress database. No data is sent to third parties except for licence key validation (see "External Services" above).
+The free plugin stores no visitor data and sends nothing anywhere. Licence key validation is performed by the separate Pro add-on, not by this plugin. Pro's email subscriber feature stores email addresses in your own WordPress database.
 
 == Screenshots ==
 
@@ -113,6 +113,40 @@ The free plugin stores no visitor data. Pro's email subscriber feature stores em
 5. Custom CSS editor (Pro) — scoped CSS for story listing, story page, and chapter reader
 
 == Changelog ==
+
+= 2.3.6 =
+* Fix: draft stories are no longer readable by the public. A story still marked
+  as a draft could be reached through the REST API, through its own URL, through
+  the `[fictbase_story]` and `[fictbase_chapters]` shortcodes, and it was listed
+  on the stories archive. Drafts are now visible only to users who can edit
+  content, and a draft answers 404 exactly as an unknown address does. Chapters
+  are checked against their parent story too, so a published chapter of a draft
+  story is no longer served.
+* Fix: deleting the plugin now removes everything it created. The Genres table
+  and several licence-related settings, including your stored Pro licence key,
+  were being left behind in the database, and a scheduled task kept running with
+  nothing to run.
+* Fix: the licence-key helper the Pro add-on reads always returned an empty
+  string, so a licensed site could look unlicensed to the code that asked.
+* Fix: the REST stories list only ever returned ongoing stories, so a completed
+  or paused story was missing from it. It now returns every publicly visible
+  story, and the sitemap uses the same rule, so a paused story is no longer
+  silently left out of both.
+* Fix: a helper function declared by the stories archive template used a short
+  `fb_` prefix; renamed to `fictbase_`.
+* Fix: a chapter with a custom label ("Prologue", "Chapter One") broke the
+  chapter list. The label was drawn into the small round badge sized for a
+  chapter number, so the text spilled out over the row. A labelled chapter now
+  gets a pill that grows to fit its label.
+* Compatibility: tested against WordPress 7.1. The plugin no longer calls
+  load_plugin_textdomain() -- WordPress has loaded a plugin's own translations
+  automatically since 4.6, and the call ran early enough to trip the 6.7
+  "translation loading triggered too early" notice.
+* Housekeeping: development files (test suite, build script, Composer metadata)
+  are excluded from the release package.
+
+Note: 2.3.4 and 2.3.5 were never published here; their applicable fixes are
+folded into this release.
 
 = 2.3.3 =
 * Fix: theme header and footer now render correctly on sites using Pagelayer — page-builder global header/footer conditions require a real WordPress post object; we now attach the front page (or any published page) as the queried object on all FICTBASE virtual pages so condition matching works

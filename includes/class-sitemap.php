@@ -29,10 +29,20 @@ class Fictbase_Sitemap {
 		echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
 		echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
 
+		// One source of truth for "publicly visible", shared with the reader and
+		// the REST API, so a status can never be public in one place and not
+		// another. Built as placeholders because the list is not a literal here.
+		$public      = Fictbase_Story::public_statuses();
+		$placeholders = implode( ', ', array_fill( 0, count( $public ), '%s' ) );
+
 		$stories = $wpdb->get_results(
-			"SELECT slug, updated_at FROM {$st}
-			 WHERE story_status IN ('ongoing','completed')
-			 ORDER BY id ASC"
+			$wpdb->prepare(
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				"SELECT slug, updated_at FROM {$st}
+				 WHERE story_status IN ( {$placeholders} )
+				 ORDER BY id ASC",
+				$public
+			)
 		);
 		foreach ( $stories as $s ) {
 			echo '<url>';
@@ -45,12 +55,16 @@ class Fictbase_Sitemap {
 		}
 
 		$chapters = $wpdb->get_results(
-			"SELECT c.chapter_number, c.updated_at, s.slug AS story_slug
-			 FROM {$ct} c
-			 INNER JOIN {$st} s ON s.id = c.story_id
-			 WHERE c.chapter_status = 'published'
-			   AND s.story_status IN ('ongoing','completed')
-			 ORDER BY c.id ASC"
+			$wpdb->prepare(
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				"SELECT c.chapter_number, c.updated_at, s.slug AS story_slug
+				 FROM {$ct} c
+				 INNER JOIN {$st} s ON s.id = c.story_id
+				 WHERE c.chapter_status = 'published'
+				   AND s.story_status IN ( {$placeholders} )
+				 ORDER BY c.id ASC",
+				$public
+			)
 		);
 		foreach ( $chapters as $c ) {
 			echo '<url>';

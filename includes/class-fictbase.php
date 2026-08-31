@@ -7,7 +7,8 @@ class Fictbase {
 		// Run DB migrations when plugin version advances
 		Fictbase_Activator::maybe_upgrade();
 
-		add_action( 'plugins_loaded', [ $this, 'load_textdomain' ] );
+		// No load_plugin_textdomain() call: WordPress has loaded translations for
+		// a plugin's own text domain automatically since 4.6.
 		add_action( 'init',           [ $this, 'register_post_types' ] );
 		add_action( 'init',           [ $this, 'register_taxonomies' ] );
 		add_action( 'init',           [ $this, 'add_rewrite_rules' ] );
@@ -34,10 +35,6 @@ class Fictbase {
 			require_once FICTBASE_PLUGIN_DIR . 'admin/class-admin.php';
 			( new Fictbase_Admin() )->init();
 		}
-	}
-
-	public function load_textdomain() {
-		load_plugin_textdomain( 'fictbase', false, dirname( plugin_basename( FICTBASE_PLUGIN_DIR ) ) . '/languages' );
 	}
 
 	/** Custom rewrite rules for /story/{slug}/ and /story/{slug}/chapter/{n}/ */

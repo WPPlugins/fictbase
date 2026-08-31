@@ -323,6 +323,26 @@
   color: var(--fb-accent);
 }
 
+/* A chapter label is free text ("Prologue", "Chapter One"), so the circle sized
+   for a digit would spill it. Grow into a pill and ellipsis anything very long.
+   display:block (not flex) because text-overflow needs a block container; the
+   line-height is the 32px box minus its 1px borders under border-box. */
+.fb-chapter-ol__num--label {
+  display: block;
+  width: auto;
+  /* A common min-width so a story whose chapters are all labelled keeps a
+     straight title column instead of a ragged one. */
+  min-width: 6rem;
+  max-width: 9rem;
+  padding: 0 .65rem;
+  border-radius: 999px;
+  line-height: 30px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .fb-chapter-ol__body {
   flex: 1;
   min-width: 0;

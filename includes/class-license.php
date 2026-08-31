@@ -14,9 +14,16 @@ class Fictbase_License {
 		return is_plugin_active( 'fictbase-pro/fictbase-pro.php' );
 	}
 
-	/** Compatibility stub — Pro plugin calls this on activation. */
+	/**
+	 * The licence key the Pro add-on stored, or '' when there is none.
+	 *
+	 * Reads the option directly rather than calling into Fictbase_Pro_License,
+	 * so it stays safe when the Pro add-on is absent or has not loaded yet.
+	 * This returned '' unconditionally, which meant every Pro install looked
+	 * unlicensed to the code that asked.
+	 */
 	public static function get_stored_key(): string {
-		return '';
+		return (string) get_option( 'fictbase_pro_license_key', '' );
 	}
 
 	/** Deactivate the Pro add-on plugin. */
