@@ -42,8 +42,16 @@ $hidden_count = $has_more ? $total - $initial_show : 0;
 					<span class="fb-chapter-ol__meta-sep">·</span>
 					<span><?php echo esc_html( gmdate( 'M j, Y', strtotime( $ch->published_at ) ) ); ?></span>
 					<?php endif; ?>
-					<?php if ( ! empty( $ch->is_premium ) ) : ?>
-					<span class="fb-badge fb-badge--premium"><?php echo esc_html__( 'Premium', 'fictbase' ); ?></span>
+					<?php
+					// The badge says what the chapter *is*, not what this
+					// reader can do with it. Someone who has already unlocked
+					// it still sees the lock, which is how they can tell the
+					// paid ones apart in their own library.
+					$ch_level = Fictbase_Access::resolve( $ch, $story );
+					if ( $ch_level === Fictbase_Access::LEVEL_PAID ) : ?>
+					<span class="fb-badge fb-badge--premium"><?php echo esc_html__( 'Paid', 'fictbase' ); ?></span>
+					<?php elseif ( $ch_level === Fictbase_Access::LEVEL_MEMBERS ) : ?>
+					<span class="fb-badge fb-badge--premium"><?php echo esc_html__( 'Members', 'fictbase' ); ?></span>
 					<?php endif; ?>
 				</span>
 			</span>

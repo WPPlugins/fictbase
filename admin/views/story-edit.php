@@ -18,6 +18,10 @@ $cur_title  = $is_new ? '' : esc_attr( $story->title );
 $cur_cover  = $is_new ? '' : esc_url( $story->cover_image_url );
 $cur_genre  = $is_new ? '' : $story->genre;
 $cur_status = $is_new ? 'draft' : $story->story_status;
+$cur_access = $is_new
+	? Fictbase_Access::LEVEL_PUBLIC
+	: Fictbase_Access::sanitize_level( $story->access_level ?? '' );
+$is_pro     = Fictbase_License::is_pro_active();
 
 $statuses = [
 	'draft'     => [ 'label' => __( 'Draft',     'fictbase' ), 'icon' => '✏️',  'desc' => __( 'Only you can see it',         'fictbase' ), 'color' => '#6b7280', 'bg' => '#f3f4f6' ],
@@ -42,6 +46,11 @@ $statuses = [
 <?php if ( $error === 'title_required' ) : ?>
 <div class="fb-notice fb-notice-error">
 	<span>⚠️</span> <?php echo esc_html__( 'Please enter a story title before saving.', 'fictbase' ); ?>
+</div>
+<?php endif; ?>
+<?php if ( $error === 'access_locked' ) : ?>
+<div class="fb-notice fb-notice-error">
+	<span>⚠️</span> <?php echo esc_html__( 'Selling chapters is not enabled on this site, so the reading access was left as it was. Everything else you changed was saved.', 'fictbase' ); ?>
 </div>
 <?php endif; ?>
 
@@ -144,6 +153,67 @@ $statuses = [
 					<?php endforeach; ?>
 				</div>
 			</div>
+
+			<!-- Who can read it -->
+			<?php if ( $is_pro ) : ?>
+			<div class="fb-card">
+				<p class="fb-card-title"><?php echo esc_html__( '🔒 Who Can Read It', 'fictbase' ); ?> <span class="fb-pro-badge">PRO</span></p>
+				<p class="fb-hint" style="margin:-8px 0 16px"><?php echo esc_html__( 'This sets the default for every chapter. Any single chapter can override it, which is how you leave the first few free inside a locked story.', 'fictbase' ); ?></p>
+				<select id="fb-story-access" name="access_level" style="width:100%;max-width:420px;padding:8px">
+					<?php foreach ( Fictbase_Access::options( false, $cur_access ) as $value => $label ) : ?>
+					<option value="<?php echo esc_attr( $value ); ?>" <?php selected( $cur_access, $value ); ?>>
+						<?php echo esc_html( $label ); ?>
+					</option>
+					<?php endforeach; ?>
+					<?php
+					// Levels an add-on wants shown but not picked. Disabled here and
+					// refused again on save, so forcing one open in devtools buys
+					// nothing.
+					foreach ( Fictbase_Access::locked_options( false, $cur_access ) as $locked_value => $locked_label ) :
+					?>
+					<option value="<?php echo esc_attr( $locked_value ); ?>" disabled><?php echo esc_html( $locked_label ); ?></option>
+					<?php endforeach; ?>
+				</select>
+				<?php do_action( 'fictbase_after_access_field', 'story' ); ?>
+
+				<?php
+				// Prices only render where the site can actually sell. A writer
+				// on Pro rather than Author must not be shown a price field
+				// that can never become a checkout button.
+				if ( Fictbase_Access::selling_enabled() ) :
+					// And only while the story is actually paid. A price typed against
+					// a public story sits in the row doing nothing until someone flips
+					// the level, and then it applies without anyone re-reading it.
+					$fb_show_prices = ( Fictbase_Access::LEVEL_PAID === $cur_access );
+				?>
+				<div data-fb-price-block data-fb-access="fb-story-access"<?php echo $fb_show_prices ? '' : ' style="display:none"'; ?>>
+				<hr style="margin:20px 0;border:0;border-top:1px solid #e4e4e7">
+
+				<?php
+				$fb_price = [
+					'id'          => 'fb-story-price',
+					'name'        => 'price_cents',
+					'label'       => __( 'Whole-story bundle', 'fictbase' ),
+					'hint'        => __( 'One payment unlocks every paid chapter, including ones you have not written yet. Leave empty to sell chapters individually only.', 'fictbase' ),
+					'cents'       => (int) ( $story->price_cents ?? 0 ),
+					'placeholder' => __( 'none', 'fictbase' ),
+				];
+				include FICTBASE_PLUGIN_DIR . 'admin/views/partials/price-field.php';
+
+				$fb_price = [
+					'id'          => 'fb-story-chapter-price',
+					'name'        => 'chapter_price_cents',
+					'label'       => __( 'Default price per chapter', 'fictbase' ),
+					'hint'        => __( 'Every paid chapter in this story costs this, unless the chapter sets its own. This is how you avoid typing a price three hundred times.', 'fictbase' ),
+					'cents'       => (int) ( $story->chapter_price_cents ?? 0 ),
+					'placeholder' => __( 'none', 'fictbase' ),
+				];
+				include FICTBASE_PLUGIN_DIR . 'admin/views/partials/price-field.php';
+				?>
+				</div>
+				<?php endif; ?>
+			</div>
+			<?php endif; ?>
 
 			<!-- Submit -->
 			<div class="fb-card" style="padding:20px 28px">

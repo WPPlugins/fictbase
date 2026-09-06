@@ -7,12 +7,121 @@ class Fictbase_Admin {
 		add_action( 'admin_menu',            [ $this, 'register_menus' ] );
 		add_action( 'admin_enqueue_scripts', [ $this, 'enqueue_assets' ] );
 		add_action( 'admin_init',            [ $this, 'handle_deletes' ] );
+		add_action( 'admin_notices',         [ $this, 'warn_about_page_cache' ] );
+		add_action( 'admin_notices',         [ $this, 'warn_about_registration' ] );
 		add_action( 'admin_post_fictbase_save_story',    [ $this, 'save_story' ] );
 		add_action( 'admin_post_fictbase_save_chapter',  [ $this, 'save_chapter' ] );
 		add_action( 'admin_post_fictbase_save_settings', [ $this, 'save_settings' ] );
 		add_action( 'admin_post_fictbase_save_license',  [ $this, 'save_license' ] );
 		add_action( 'admin_post_fictbase_save_genre',    [ $this, 'save_genre' ] );
 		add_action( 'admin_post_fictbase_delete_genre',  [ $this, 'delete_genre' ] );
+		add_action( 'admin_post_fictbase_unpublish_chapter', [ $this, 'unpublish_chapter' ] );
+	}
+
+	/**
+	 * Warn when a full-page cache is running alongside locked chapters.
+	 *
+	 * This is the bypass that has nothing to do with the browser: a page cache
+	 * stores the unlocked page rendered for a logged-in reader and hands it to
+	 * the next anonymous visitor. No plugin code runs on that second request,
+	 * so the gate never gets a chance to say no.
+	 *
+	 * Fictbase_Access::mark_private() sets every exclusion signal these plugins
+	 * document, which is enough for a default configuration. It is not enough
+	 * for a misconfigured one, and a writer cannot be expected to know that --
+	 * hence the notice, shown only on our own screens and only once there is
+	 * actually something locked to leak.
+	 */
+	public function warn_about_page_cache(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( ! $screen || ! str_contains( (string) $screen->id, 'fictbase' ) ) {
+			return;
+		}
+
+		$cache = $this->detect_page_cache();
+		if ( ! $cache || ! $this->site_has_locked_content() ) {
+			return;
+		}
+
+		echo '<div class="notice notice-warning"><p><strong>'
+			. esc_html__( 'FICTBASE: check your page cache.', 'fictbase' )
+			. '</strong> '
+			. sprintf(
+				/* translators: %s: name of the detected caching plugin or server cache */
+				esc_html__( '%s is running on this site and you have chapters that are not public. FICTBASE marks those pages private, but if your cache is set to ignore that, a logged-in reader\'s unlocked page can be served to everyone else. Exclude /story/ from your full-page cache to be certain.', 'fictbase' ),
+				'<strong>' . esc_html( $cache ) . '</strong>'
+			)
+			. '</p></div>';
+	}
+
+	/** Name of a full-page cache we can see, or '' if none is obvious. */
+	private function detect_page_cache(): string {
+		$known = [
+			'LiteSpeed Cache' => 'litespeed-cache/litespeed-cache.php',
+			'WP Rocket'       => 'wp-rocket/wp-rocket.php',
+			'W3 Total Cache'  => 'w3-total-cache/w3-total-cache.php',
+			'WP Super Cache'  => 'wp-super-cache/wp-cache.php',
+			'WP Fastest Cache'=> 'wp-fastest-cache/wpFastestCache.php',
+		];
+
+		if ( ! function_exists( 'is_plugin_active' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
+
+		foreach ( $known as $name => $file ) {
+			if ( is_plugin_active( $file ) ) {
+				return $name;
+			}
+		}
+
+		return '';
+	}
+
+	/** Is anything on this site actually gated? */
+	private function site_has_locked_content(): bool {
+		return Fictbase_Access::has_gated_content();
+	}
+
+	/**
+	 * A gate nobody can get through.
+	 *
+	 * Every level above public ends at the same place for a stranger: a login
+	 * form. With registration off there is no way past it and no way to make an
+	 * account, so the reader's journey stops dead -- and on a paid chapter the
+	 * buy button never renders either, because it only renders for someone
+	 * logged in. Selling to readers who cannot open an account is selling to
+	 * nobody, and nothing else in wp-admin connects those two settings.
+	 *
+	 * Not tier-gated on purpose. `members` is in the free plugin, so this is as
+	 * true on a licence-free install as it is on Author.
+	 */
+	public function warn_about_registration(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( ! $screen || ! str_contains( (string) $screen->id, 'fictbase' ) ) {
+			return;
+		}
+
+		if ( get_option( 'users_can_register' ) || ! Fictbase_Access::has_gated_content() ) {
+			return;
+		}
+
+		echo '<div class="notice notice-warning"><p><strong>'
+			. esc_html__( 'FICTBASE: readers cannot create an account.', 'fictbase' )
+			. '</strong> '
+			. esc_html__( 'You have chapters that are not public, but registration is switched off on this site. A reader who does not already have an account here can never get past the login wall, and on a paid chapter the buy button never appears at all.', 'fictbase' )
+			. ' <a href="' . esc_url( admin_url( 'options-general.php' ) ) . '">'
+			. esc_html__( 'Turn on "Anyone can register" in Settings → General', 'fictbase' )
+			. '</a> '
+			. esc_html__( 'and leave the default role as Subscriber.', 'fictbase' )
+			. '</p></div>';
 	}
 
 	// -------------------------------------------------------------------------
@@ -180,6 +289,31 @@ class Fictbase_Admin {
 			'story_status'    => sanitize_text_field( wp_unslash( $_POST['story_status'] ?? 'draft' ) ),
 		];
 
+		// Only when the form actually carried the field. The access control is
+		// only rendered while Pro is active, and defaulting a missing field
+		// would quietly unlock the whole story the next time someone on the
+		// free plugin edited its title.
+		$access_refused = false;
+		if ( isset( $_POST['access_level'] ) ) {
+			// sanitize_level_for_save() is what validates it, down in the
+			// model; anything unrecognised or unlicensed leaves the stored
+			// level alone. Asked here only so the screen can say so.
+			$data['access_level'] = sanitize_text_field( wp_unslash( $_POST['access_level'] ) );
+			$access_refused       = Fictbase_Access::save_was_refused(
+				$data['access_level'],
+				false,
+				$existing->access_level ?? ''
+			);
+		}
+
+		// Prices follow the same rule, for the same reason.
+		foreach ( [ 'price_cents', 'chapter_price_cents' ] as $field ) {
+			list( $present, $cents ) = $this->price_from_post( $field );
+			if ( $present ) {
+				$data[ $field ] = $cents;
+			}
+		}
+
 		if ( empty( $data['title'] ) ) {
 			wp_safe_redirect( add_query_arg( 'fb_error', 'title_required',
 				admin_url( 'admin.php?page=fictbase&action=' . ( $story_id ? 'edit&id=' . $story_id : 'new' ) ) ) );
@@ -200,7 +334,11 @@ class Fictbase_Admin {
 			}
 		}
 
-		wp_safe_redirect( add_query_arg( 'fb_saved', '1', admin_url( 'admin.php?page=fictbase&action=edit&id=' . $story_id ) ) );
+		$args = [ 'fb_saved' => '1' ];
+		if ( $access_refused ) {
+			$args['fb_error'] = 'access_locked';
+		}
+		wp_safe_redirect( add_query_arg( $args, admin_url( 'admin.php?page=fictbase&action=edit&id=' . $story_id ) ) );
 		exit;
 	}
 
@@ -238,6 +376,24 @@ class Fictbase_Admin {
 			'scheduled_at'   => $scheduled_at,
 		];
 
+		// Same reasoning as the story form: absent means "not offered", not
+		// "set it back to inherit".
+		$access_refused = false;
+		if ( isset( $_POST['access_level'] ) ) {
+			$data['access_level'] = sanitize_text_field( wp_unslash( $_POST['access_level'] ) );
+			$stored_access        = $chapter_id ? Fictbase_Chapter::get_by_id( $chapter_id ) : null;
+			$access_refused       = Fictbase_Access::save_was_refused(
+				$data['access_level'],
+				true,
+				$stored_access->access_level ?? ''
+			);
+		}
+
+		list( $price_present, $price_cents ) = $this->price_from_post( 'price_cents' );
+		if ( $price_present ) {
+			$data['price_cents'] = $price_cents;
+		}
+
 		if ( empty( $data['title'] ) ) {
 			wp_safe_redirect( add_query_arg( 'fb_error', 'title_required',
 				admin_url( 'admin.php?page=fictbase&action=' . ( $chapter_id ? 'chapter-edit&id=' . $chapter_id : 'chapter-new&story_id=' . $story_id ) ) ) );
@@ -258,7 +414,11 @@ class Fictbase_Admin {
 			}
 		}
 
-		wp_safe_redirect( add_query_arg( 'fb_saved', '1',
+		$args = [ 'fb_saved' => '1' ];
+		if ( $access_refused ) {
+			$args['fb_error'] = 'access_locked';
+		}
+		wp_safe_redirect( add_query_arg( $args,
 			admin_url( 'admin.php?page=fictbase&action=chapter-edit&id=' . $chapter_id . '&story_id=' . $story_id ) ) );
 		exit;
 	}
@@ -322,6 +482,18 @@ class Fictbase_Admin {
 			if ( $story_id ) {
 				$story = Fictbase_Story::get_by_id( $story_id );
 				if ( $story && $this->user_can_edit_story( $story ) ) {
+					// Somebody paid for this. Deleting it is not editing, it is
+					// taking back what was sold, and the writer almost always
+					// means "stop showing it" -- which is what unpublishing does
+					// without breaking anyone's library.
+					$sold = Fictbase_Entitlements::sold_count_for_story( $story_id );
+
+					if ( $sold > 0 ) {
+						wp_safe_redirect( add_query_arg( [ 'fb_sold' => $sold, 'fb_sold_id' => $story_id ],
+							admin_url( 'admin.php?page=fictbase' ) ) );
+						exit;
+					}
+
 					Fictbase_Story::delete( $story_id );
 				}
 			}
@@ -338,6 +510,16 @@ class Fictbase_Admin {
 				if ( $chapter ) {
 					$chap_story = Fictbase_Story::get_by_id( (int) $chapter->story_id );
 					if ( $chap_story && $this->user_can_edit_story( $chap_story ) ) {
+						$sold = Fictbase_Entitlements::sold_count_for_chapter( $chapter_id, (int) $chapter->story_id );
+
+						if ( $sold > 0 ) {
+							wp_safe_redirect( add_query_arg(
+								[ 'fb_sold' => $sold, 'fb_sold_id' => $chapter_id ],
+								admin_url( 'admin.php?page=fictbase&action=chapters&story_id=' . $story_id )
+							) );
+							exit;
+						}
+
 						Fictbase_Chapter::delete( $chapter_id );
 					}
 				}
@@ -347,6 +529,36 @@ class Fictbase_Admin {
 			exit;
 		}
 
+	}
+
+	/**
+	 * Unpublish, the thing the writer usually wanted when they pressed delete.
+	 *
+	 * A sold chapter cannot be removed, but it can stop being listed and stop
+	 * being sold. Readers who bought it keep it; nobody new finds it.
+	 */
+	public function unpublish_chapter() {
+		if ( ! current_user_can( 'edit_posts' ) ) {
+			wp_die( esc_html__( 'Permission denied.', 'fictbase' ) );
+		}
+
+		check_admin_referer( 'fictbase_unpublish_chapter' );
+
+		$chapter_id = isset( $_GET['id'] ) ? absint( $_GET['id'] ) : 0;
+		$chapter    = $chapter_id ? Fictbase_Chapter::get_by_id( $chapter_id ) : null;
+		$story_id   = $chapter ? (int) $chapter->story_id : 0;
+
+		if ( $chapter ) {
+			$story = Fictbase_Story::get_by_id( $story_id );
+
+			if ( $story && $this->user_can_edit_story( $story ) ) {
+				Fictbase_Chapter::update( $chapter_id, [ 'chapter_status' => 'draft' ] );
+			}
+		}
+
+		wp_safe_redirect( add_query_arg( 'fb_unpublished', '1',
+			admin_url( 'admin.php?page=fictbase&action=chapters&story_id=' . $story_id ) ) );
+		exit;
 	}
 
 	public function save_genre() {
@@ -389,12 +601,63 @@ class Fictbase_Admin {
 	// Assets
 	// -------------------------------------------------------------------------
 
+	/**
+	 * Read a price off a submitted form, or null to leave it alone.
+	 *
+	 * Three states, and they are not the same: the field was absent (selling is
+	 * off, so do not touch the stored price), the field was empty (the writer
+	 * cleared it, so store NULL and let inheritance take over), or it carried a
+	 * number (clamp it into the bounds and store it). The clamp happens here
+	 * rather than in the browser because the browser is where an attacker
+	 * types.
+	 */
+	private function price_from_post( string $field ): array {
+		if ( ! isset( $_POST[ $field ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+			return [ false, null ];
+		}
+
+		// The price inputs are only rendered for a site that can sell, so a
+		// submission carrying one from a site that cannot is forged. Treated
+		// as absent rather than as zero: refusing a price is no reason to wipe
+		// one an Author licence set before it lapsed.
+		if ( ! Fictbase_Access::selling_enabled() ) {
+			return [ false, null ];
+		}
+
+		$raw = sanitize_text_field( wp_unslash( $_POST[ $field ] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+
+		if ( trim( $raw ) === '' ) {
+			return [ true, null ];
+		}
+
+		$cents = Fictbase_Pricing::parse( $raw );
+
+		if ( $cents === null || $cents <= 0 ) {
+			return [ true, null ];
+		}
+
+		return [ true, Fictbase_Pricing::clamp( $cents ) ];
+	}
+
 	public function enqueue_assets( string $hook ) {
 		if ( strpos( $hook, 'fictbase' ) === false ) {
 			return;
 		}
 		wp_enqueue_style(  'fictbase-admin', FICTBASE_PLUGIN_URL . 'admin/css/admin.css',  [], FICTBASE_VERSION );
 		wp_enqueue_script( 'fictbase-admin', FICTBASE_PLUGIN_URL . 'admin/js/admin.js',   [], FICTBASE_VERSION, true );
+
+		// Strings for the live price breakdown. The numbers themselves come
+		// from data attributes on each field, so this is only the wording.
+		wp_localize_script( 'fictbase-admin', 'fictbasePricing', [
+			/* translators: %s: the amount the author keeps after fees, already formatted as money */
+			'youReceive'  => __( 'You receive %s', 'fictbase' ),
+			'stripeFee'   => __( 'Stripe processing', 'fictbase' ),
+			'always'      => __( 'always', 'fictbase' ),
+			'estimate'    => __( 'Stripe estimate at standard card rates. Your actual fee depends on the card and the country.', 'fictbase' ),
+			/* translators: 1: minimum price, 2: maximum price */
+			'outOfBounds' => __( 'Price must be between %1$s and %2$s.', 'fictbase' ),
+		] );
+
 		wp_enqueue_media();
 	}
 }

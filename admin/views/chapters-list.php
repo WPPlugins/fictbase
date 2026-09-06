@@ -13,6 +13,36 @@ if ( isset( $_GET['fb_saved'] ) ) { // phpcs:ignore WordPress.Security.NonceVeri
 	$notice = '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Chapter saved.', 'fictbase' ) . '</p></div>';
 } elseif ( isset( $_GET['fb_deleted'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 	$notice = '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Chapter deleted.', 'fictbase' ) . '</p></div>';
+} elseif ( isset( $_GET['fb_unpublished'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	$notice = '<div class="notice notice-success is-dismissible"><p>'
+		. esc_html__( 'Chapter unpublished. Readers who bought it keep it; nobody else can see or buy it.', 'fictbase' )
+		. '</p></div>';
+} elseif ( isset( $_GET['fb_sold'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	// Read-only: the flag only picks which notice to render.
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	$sold_count = absint( $_GET['fb_sold'] );
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	$sold_id    = absint( $_GET['fb_sold_id'] ?? 0 );
+	$unpub_url  = wp_nonce_url(
+		admin_url( 'admin-post.php?action=fictbase_unpublish_chapter&id=' . $sold_id ),
+		'fictbase_unpublish_chapter'
+	);
+	$notice = '<div class="notice notice-error"><p>'
+		. esc_html( sprintf(
+			/* translators: %d: number of readers who bought this chapter */
+			_n(
+				'This chapter cannot be deleted: %d reader has paid for it.',
+				'This chapter cannot be deleted: %d readers have paid for it.',
+				$sold_count,
+				'fictbase'
+			),
+			$sold_count
+		) )
+		. ' '
+		. esc_html__( 'Unpublish it instead and it disappears from the site while the people who bought it keep their copy.', 'fictbase' )
+		. ' <a class="button button-secondary" href="' . esc_url( $unpub_url ) . '">'
+		. esc_html__( 'Unpublish chapter', 'fictbase' )
+		. '</a></p></div>';
 }
 ?>
 <div class="wrap">

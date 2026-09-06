@@ -40,6 +40,9 @@ class Fictbase_Activator {
   cover_image_url VARCHAR(500),
   genre           VARCHAR(100),
   story_status    VARCHAR(20) NOT NULL DEFAULT 'draft',
+  access_level    VARCHAR(20) NOT NULL DEFAULT 'public',
+  price_cents     INT UNSIGNED DEFAULT NULL,
+  chapter_price_cents INT UNSIGNED DEFAULT NULL,
   created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY  (id),
@@ -57,6 +60,8 @@ class Fictbase_Activator {
   chapter_label  VARCHAR(255) DEFAULT NULL,
   chapter_status VARCHAR(20) NOT NULL DEFAULT 'draft',
   is_premium     TINYINT(1) NOT NULL DEFAULT 0,
+  access_level   VARCHAR(20) NOT NULL DEFAULT 'inherit',
+  price_cents    INT UNSIGNED DEFAULT NULL,
   scheduled_at   DATETIME DEFAULT NULL,
   published_at   DATETIME DEFAULT NULL,
   word_count     INT UNSIGNED NOT NULL DEFAULT 0,
@@ -126,6 +131,93 @@ class Fictbase_Activator {
   UNIQUE KEY user_story (wp_user_id, story_id),
   KEY chapter_id (chapter_id)
 ) $charset;" );
+
+		// Who may read what. Written only by a verified payment webhook, never
+		// by anything the browser can reach. Kept narrow on purpose: this is a
+		// permission lookup hit on every gated chapter render.
+		//
+		// The UNIQUE KEY is the double-purchase backstop. Two webhook deliveries
+		// for the same reader and the same chapter cannot become two rows, so
+		// the worst case is one refused insert rather than a duplicate grant.
+		// It also means a reader who was refunded and buys again updates the
+		// existing row and clears revoked_at, rather than growing a second one.
+		dbDelta( "CREATE TABLE {$wpdb->prefix}fictbase_entitlements (
+  id           BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  wp_user_id   BIGINT UNSIGNED NOT NULL,
+  object_type  VARCHAR(20) NOT NULL DEFAULT 'chapter',
+  object_id    BIGINT UNSIGNED NOT NULL,
+  order_ref    VARCHAR(191) NOT NULL DEFAULT '',
+  source       VARCHAR(20) NOT NULL DEFAULT 'purchase',
+  granted_at   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  revoked_at   DATETIME NULL DEFAULT NULL,
+  PRIMARY KEY  (id),
+  UNIQUE KEY user_object (wp_user_id, object_type, object_id),
+  KEY object (object_type, object_id),
+  KEY order_ref (order_ref)
+) $charset;" );
+
+		// The financial record. Rows here are never deleted -- a refund flips
+		// status and stamps revoked_at on the entitlement instead, so there is
+		// always a trail for a payment that is later disputed.
+		//
+		// The provider columns are NULL rather than '' so the UNIQUE KEY on the
+		// session ID gives real replay protection: MySQL allows many NULLs in a
+		// unique index, so a manually granted order with no session still fits,
+		// while two deliveries of one Stripe session cannot become two orders.
+		// The payment intent is indexed because a refund arrives keyed on it.
+		dbDelta( "CREATE TABLE {$wpdb->prefix}fictbase_orders (
+  id                       BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  wp_user_id               BIGINT UNSIGNED NOT NULL,
+  object_type              VARCHAR(20) NOT NULL DEFAULT 'chapter',
+  object_id                BIGINT UNSIGNED NOT NULL,
+  amount_cents             INT UNSIGNED NOT NULL DEFAULT 0,
+  currency                 VARCHAR(3) NOT NULL DEFAULT 'usd',
+  provider_session_id      VARCHAR(191) NULL DEFAULT NULL,
+  provider_payment_intent  VARCHAR(191) NULL DEFAULT NULL,
+  status                   VARCHAR(20) NOT NULL DEFAULT 'pending',
+  created_at               DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  paid_at                  DATETIME NULL DEFAULT NULL,
+  PRIMARY KEY  (id),
+  UNIQUE KEY provider_session (provider_session_id),
+  KEY provider_payment_intent (provider_payment_intent),
+  KEY user_status (wp_user_id, status),
+  KEY status_created (status, created_at),
+  KEY object (object_type, object_id)
+) $charset;" );
+
+		self::migrate_premium_to_access_level();
+	}
+
+	/**
+	 * One-time backfill: is_premium = 1 becomes access_level = 'members'.
+	 *
+	 * 'members' and not 'paid'. A site running today's login wall must keep
+	 * behaving exactly as it does now -- nobody's chapters start asking their
+	 * readers for money because a plugin updated itself overnight. Selling is
+	 * something a writer opts into, chapter by chapter, after the Author tier
+	 * exists.
+	 *
+	 * is_premium itself is left alone and simply stops being read. Dropping it
+	 * in the same release that starts writing its replacement would leave no
+	 * way back if the backfill got it wrong.
+	 */
+	private static function migrate_premium_to_access_level(): void {
+		if ( get_option( 'fictbase_access_level_migrated' ) ) {
+			return;
+		}
+
+		global $wpdb;
+		$chapters = $wpdb->prefix . 'fictbase_chapters';
+
+		// Only rows still on the default are touched, so re-running this can
+		// never overwrite a level a writer has since chosen by hand.
+		$wpdb->query( $wpdb->prepare(
+			"UPDATE {$chapters} SET access_level = %s WHERE is_premium = 1 AND access_level = %s",
+			Fictbase_Access::LEVEL_MEMBERS,
+			Fictbase_Access::LEVEL_INHERIT
+		) );
+
+		add_option( 'fictbase_access_level_migrated', 1 );
 	}
 
 	private static function seed_default_genres(): void {

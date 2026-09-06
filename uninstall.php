@@ -10,7 +10,14 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) exit;
 
 global $wpdb;
 
+// Orders and entitlements are dropped with everything else. They are a
+// financial record, so this is not a decision to take lightly -- but the whole
+// point of uninstall.php is that deleting the plugin removes its data, and a
+// site owner who wants to keep the record has to export it before deleting. WP
+// only runs this on an explicit Delete, never on a deactivate or an update.
 $tables = [
+	$wpdb->prefix . 'fictbase_entitlements',
+	$wpdb->prefix . 'fictbase_orders',
 	$wpdb->prefix . 'fictbase_bookmarks',
 	$wpdb->prefix . 'fictbase_subscribers',
 	$wpdb->prefix . 'fictbase_chapter_views',
@@ -40,6 +47,8 @@ delete_option( 'fictbase_license_data' );
 delete_option( 'fictbase_pro_license_key' );
 delete_option( 'fictbase_license_last_known' );
 delete_option( 'fictbase_license_cached_at' );
+delete_option( 'fictbase_license_refreshed_at' );
+delete_option( 'fictbase_access_level_migrated' );
 
 // Cached update checks left behind by earlier versions of this plugin. This
 // version does not write them, but a site upgrading from one that did will

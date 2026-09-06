@@ -74,9 +74,22 @@ class Fictbase_Public {
 			if ( Fictbase_License::is_pro_active() ) {
 				do_action( 'fictbase_render_bookmarks_page' );
 			} else {
-				echo '<main style="padding:2rem"><p>' . esc_html__( 'Bookmarks are a FICTBASE Pro feature.', 'fictbase' ) . ' '
-					. '<a href="' . esc_url( admin_url( 'admin.php?page=fictbase-license' ) ) . '">'
-					. esc_html__( 'Activate Pro →', 'fictbase' ) . '</a></p></main>';
+				// Bookmarks need Pro, but a purchase does not stop being a
+				// purchase when a licence lapses. The library is rendered
+				// from the free plugin so whoever paid can still find what
+				// they paid for.
+				$library = is_user_logged_in()
+					? Fictbase_Entitlements::library_for_user( get_current_user_id() )
+					: [];
+				echo '<div class="fictbase-bookmarks-page ' . esc_attr( $theme_class ) . '">';
+				echo '<p>' . esc_html__( 'Bookmarks are a FICTBASE Pro feature.', 'fictbase' ) . ' ';
+				if ( current_user_can( 'manage_options' ) ) {
+					echo '<a href="' . esc_url( admin_url( 'admin.php?page=fictbase-license' ) ) . '">'
+						. esc_html__( 'Activate Pro →', 'fictbase' ) . '</a>';
+				}
+				echo '</p>';
+				include FICTBASE_PLUGIN_DIR . 'public/views/partials/library-list.php';
+				echo '</div>';
 			}
 			get_footer();
 			exit;
@@ -144,6 +157,22 @@ class Fictbase_Public {
 				return;
 			}
 			Fictbase_Analytics::track_view( $chapter->id );
+
+			// Redact here, before anything else is handed the row. From this
+			// line on $chapter is the reader's copy: if the chapter is locked
+			// its `content` is the teaser and the real body is out of scope
+			// entirely, so no template, hook or filter below this point can
+			// leak it -- including ones the Pro plugin adds.
+			$chapter = Fictbase_Access::redact( $chapter, $story );
+
+			// A page whose content depended on who was looking must never be
+			// stored by a shared cache. This fires for the reader who *can*
+			// read it too, because theirs is the copy a page cache would keep
+			// and hand to the next anonymous visitor.
+			if ( $chapter->fb_level !== Fictbase_Access::LEVEL_PUBLIC ) {
+				Fictbase_Access::mark_private();
+			}
+
 			$prev = Fictbase_Chapter::get_prev( $story->id, $chapter->chapter_number );
 			$next = Fictbase_Chapter::get_next( $story->id, $chapter->chapter_number );
 			wp_add_inline_script( 'fictbase-reader', 'window.fbChapterMeta = ' . wp_json_encode( [

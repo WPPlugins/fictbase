@@ -10,6 +10,23 @@ if ( isset( $_GET['fb_saved'] ) ) { // phpcs:ignore WordPress.Security.NonceVeri
 	$notice = '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Story saved.', 'fictbase' ) . '</p></div>';
 } elseif ( isset( $_GET['fb_deleted'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 	$notice = '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Story deleted.', 'fictbase' ) . '</p></div>';
+} elseif ( isset( $_GET['fb_sold'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	$sold_count = absint( $_GET['fb_sold'] );
+	$notice = '<div class="notice notice-error"><p>'
+		. esc_html( sprintf(
+			/* translators: %d: number of paid entitlements across this story */
+			_n(
+				'This story cannot be deleted: %d reader has paid for part of it.',
+				'This story cannot be deleted: %d readers have paid for part of it.',
+				$sold_count,
+				'fictbase'
+			),
+			$sold_count
+		) )
+		. ' '
+		. esc_html__( 'Set its status to Hiatus, or unpublish its chapters, so it leaves the site without taking anyone\'s purchase with it.', 'fictbase' )
+		. '</p></div>';
 } elseif ( isset( $_GET['fb_imported'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 	// Read-only: the flag only picks which success notice to render, so there
 	// is no state change to protect with a nonce.

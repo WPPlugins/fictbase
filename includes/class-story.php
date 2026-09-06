@@ -163,6 +163,7 @@ class Fictbase_Story {
 			'description'     => '',
 			'cover_image_url' => '',
 			'genre'           => '',
+			'access_level'    => Fictbase_Access::LEVEL_PUBLIC,
 		] );
 
 		$slug = self::unique_slug( sanitize_title( $data['title'] ) );
@@ -175,7 +176,12 @@ class Fictbase_Story {
 			'cover_image_url' => esc_url_raw( $data['cover_image_url'] ),
 			'genre'           => sanitize_text_field( $data['genre'] ),
 			'story_status'    => self::valid_status( $data['story_status'] ),
-		], [ '%d', '%s', '%s', '%s', '%s', '%s', '%s' ] );
+			'access_level'    => Fictbase_Access::sanitize_level_for_save( $data['access_level'] ),
+			// NULL, not 0. "No price set" and "free" are different states, and
+			// only NULL lets a chapter inherit.
+			'price_cents'         => self::price_or_null( $data['price_cents'] ?? null ),
+			'chapter_price_cents' => self::price_or_null( $data['chapter_price_cents'] ?? null ),
+		], [ '%d', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%d' ] );
 
 		if ( $inserted === false ) {
 			return new WP_Error( 'db_insert_failed', __( 'Failed to save story. Please try again.', 'fictbase' ), [ 'db_error' => $wpdb->last_error ] );
@@ -216,11 +222,49 @@ class Fictbase_Story {
 				? $data['story_status'] : 'draft';
 			$formats[] = '%s';
 		}
+		if ( isset( $data['access_level'] ) ) {
+			// The stored level is read back so a row already on `paid` keeps it
+			// when the licence that sold it has lapsed. See
+			// Fictbase_Access::sanitize_level_for_save().
+			$stored = (string) $wpdb->get_var( $wpdb->prepare(
+				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- table() is a literal built from $wpdb->prefix, which prepare() cannot parameterise; the id is prepared.
+				'SELECT access_level FROM ' . self::table() . ' WHERE id = %d',
+				$id
+			) );
+			$update['access_level'] = Fictbase_Access::sanitize_level_for_save( $data['access_level'], false, $stored );
+			$formats[]              = '%s';
+		}
+
+		// array_key_exists, not isset: null here means "the writer cleared the
+		// price", which has to reach the column as NULL.
+		foreach ( [ 'price_cents', 'chapter_price_cents' ] as $price_field ) {
+			if ( array_key_exists( $price_field, $data ) ) {
+				$update[ $price_field ] = self::price_or_null( $data[ $price_field ] );
+				$formats[]              = '%d';
+			}
+		}
 
 		$update['updated_at'] = current_time( 'mysql' );
 		$formats[]            = '%s';
 
 		return $wpdb->update( self::table(), $update, [ 'id' => $id ], $formats, [ '%d' ] );
+	}
+
+	/**
+	 * A price the column will accept: a clamped integer, or NULL for unset.
+	 *
+	 * Clamped here as well as in the admin handler because this is the last
+	 * gate before the database, and it is not only the admin form that calls
+	 * these methods -- the importer does too.
+	 */
+	private static function price_or_null( $value ): ?int {
+		if ( $value === null || $value === '' ) {
+			return null;
+		}
+
+		$cents = Fictbase_Pricing::parse( $value );
+
+		return ( $cents === null || $cents <= 0 ) ? null : Fictbase_Pricing::clamp( $cents );
 	}
 
 	/** Delete a story and all its chapters/views. */

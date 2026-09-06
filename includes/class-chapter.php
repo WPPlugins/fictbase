@@ -84,11 +84,28 @@ class Fictbase_Chapter {
 	}
 
 	/** Insert a new chapter. Returns insert ID or false. */
+	/**
+	 * A price the column will accept: a clamped integer, or NULL for unset.
+	 *
+	 * The last gate before the database, and not only the admin form gets
+	 * here -- the importer calls create() too.
+	 */
+	private static function price_or_null( $value ): ?int {
+		if ( $value === null || $value === '' ) {
+			return null;
+		}
+
+		$cents = Fictbase_Pricing::parse( $value );
+
+		return ( $cents === null || $cents <= 0 ) ? null : Fictbase_Pricing::clamp( $cents );
+	}
+
 	public static function create( $data ) {
 		global $wpdb;
 		$data = wp_parse_args( $data, [
 			'chapter_status' => 'draft',
 			'is_premium'     => 0,
+			'access_level'   => Fictbase_Access::LEVEL_INHERIT,
 			'scheduled_at'   => null,
 			'published_at'   => null,
 			'content'        => '',
@@ -118,10 +135,13 @@ class Fictbase_Chapter {
 			'chapter_label'  => $label !== '' ? $label : null,
 			'chapter_status' => self::valid_status( $data['chapter_status'] ),
 			'is_premium'     => absint( $data['is_premium'] ),
+			'access_level'   => Fictbase_Access::sanitize_level_for_save( $data['access_level'], true ),
 			'scheduled_at'   => $data['scheduled_at'] ?: null,
 			'published_at'   => $published_at,
 			'word_count'     => $word_count,
-		], [ '%d', '%s', '%s', '%s', '%s', '%d', '%s', '%s', '%d', '%s', '%s', '%d' ] );
+			// NULL, not 0, so an unpriced chapter inherits the story default.
+			'price_cents'    => self::price_or_null( $data['price_cents'] ?? null ),
+		], [ '%d', '%s', '%s', '%s', '%s', '%d', '%s', '%s', '%d', '%s', '%s', '%s', '%d', '%d' ] );
 
 		if ( $inserted === false ) {
 			return new WP_Error( 'db_insert_failed', __( 'Failed to save chapter. Please try again.', 'fictbase' ), [ 'db_error' => $wpdb->last_error ] );
@@ -188,6 +208,24 @@ class Fictbase_Chapter {
 		if ( isset( $data['is_premium'] ) ) {
 			$update['is_premium'] = $data['is_premium'] ? 1 : 0;
 			$formats[]            = '%d';
+		}
+		if ( isset( $data['access_level'] ) ) {
+			// See Fictbase_Access::sanitize_level_for_save(): the stored level is
+			// what lets an already-paid chapter stay paid on a lapsed licence.
+			$stored = (string) $wpdb->get_var( $wpdb->prepare(
+				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- table() is a literal built from $wpdb->prefix, which prepare() cannot parameterise; the id is prepared.
+				'SELECT access_level FROM ' . self::table() . ' WHERE id = %d',
+				$id
+			) );
+			$update['access_level'] = Fictbase_Access::sanitize_level_for_save( $data['access_level'], true, $stored );
+			$formats[]              = '%s';
+		}
+
+		// array_key_exists, not isset: null means the writer cleared the price
+		// and the chapter should go back to inheriting the story's default.
+		if ( array_key_exists( 'price_cents', $data ) ) {
+			$update['price_cents'] = self::price_or_null( $data['price_cents'] );
+			$formats[]             = '%d';
 		}
 		if ( array_key_exists( 'chapter_label', $data ) ) {
 			$label                  = sanitize_text_field( $data['chapter_label'] );

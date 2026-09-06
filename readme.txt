@@ -4,7 +4,7 @@ Tags: fiction, web-novel, chapters, stories, writing
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 2.3.6
+Stable tag: 2.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -113,6 +113,30 @@ The free plugin stores no visitor data and sends nothing anywhere. Licence key v
 5. Custom CSS editor (Pro) — scoped CSS for story listing, story page, and chapter reader
 
 == Changelog ==
+
+= 2.4.0 =
+* New: reading access levels. Every story and chapter now carries an access
+  level -- Public, Members only, or Paid -- set from a single dropdown in the
+  editor. A chapter can inherit its story's level, so a whole story is opened
+  or closed in one place. Existing content is migrated to Public, so nothing
+  changes on your site until you choose to change it.
+* New: members-only chapters. A chapter set to Members only shows a teaser and
+  a sign-in prompt to logged-out readers, and the full text to anyone with an
+  account. This works with no add-on and no payment provider.
+* New: reader entitlements. What a reader has unlocked is recorded on your own
+  site rather than only at the payment provider, so access survives a refund
+  window, a provider outage, or a move between providers.
+* New: order records. Every purchase attempt is written to your database, so an
+  abandoned checkout can be told apart from a failed payment.
+* Note: charging for a chapter requires the FICTBASE Pro add-on on the Author
+  plan. Without it the Paid level is not offered, and Public and Members only
+  work exactly as described above.
+* Security: the access level is validated on save against what the site is
+  actually entitled to offer. A submission that asks for a level the site
+  cannot grant leaves the stored level untouched instead of falling back to
+  Public, so a members-only story cannot be forced open by editing the form.
+* Security: the REST API and the chapter templates now share one access check,
+  closing a path where a restricted chapter could be read through the API.
 
 = 2.3.6 =
 * Fix: draft stories are no longer readable by the public. A story still marked

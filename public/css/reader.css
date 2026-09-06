@@ -1203,6 +1203,44 @@ details[open] .fb-recap { border-bottom: none; }
   margin-top: 10px;
 }
 
+/* Library — what a reader has paid to unlock. Reuses the bookmark card so a
+   purchase and a saved place read as the same kind of thing on one page. */
+.fb-library {
+  margin-top: 44px;
+  padding-top: 32px;
+  border-top: 1px solid var(--fb-border);
+}
+
+.fb-library__header {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.fb-library__title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--fb-text);
+}
+
+.fb-library__count {
+  margin: 0;
+  font-size: .85rem;
+  color: var(--fb-muted);
+}
+
+/* A row whose content is gone or unpublished is still a purchase, so it keeps
+   its place in the list and only loses the emphasis of a live one. */
+.fb-library-card__note {
+  margin: 0;
+  font-size: .8rem;
+  color: var(--fb-muted);
+  font-style: italic;
+}
+
 /* Ghost / small button variants */
 .fb-btn--sm {
   padding: 6px 14px;
@@ -1484,3 +1522,18 @@ details[open] .fb-recap { border-bottom: none; }
     max-width: 160px;
   }
 }
+
+/* Unlock controls (Pro fills these into the paid gate).
+   Each button is its own form because each carries its own nonce, so the forms
+   have to disappear from the layout and let the buttons sit in the gate's flex
+   row directly. */
+.fb-unlock-form { margin: 0; display: contents; }
+.fb-premium-gate .fb-unlock-pending,
+.fb-premium-gate .fb-unlock-error {
+	flex: 1 0 100%;
+	margin: 0 0 4px;
+	font-size: .9rem;
+	font-family: var(--fb-font);
+}
+.fb-premium-gate .fb-unlock-pending { color: var(--fb-muted); }
+.fb-premium-gate .fb-unlock-error   { color: #b32d2e; }

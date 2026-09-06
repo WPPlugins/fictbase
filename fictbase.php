@@ -3,7 +3,7 @@
  * Plugin Name:       FICTBASE
  * Plugin URI:        https://fictbase.com/docs
  * Description:       Publish serialized fiction on WordPress. Own your audience.
- * Version:           2.3.6
+ * Version:           2.4.0
  * Requires at least: 6.3
  * Requires PHP:      8.0
  * Author:            FICTBASE
@@ -16,11 +16,17 @@
 
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-define( 'FICTBASE_VERSION',    '2.3.6' );
+define( 'FICTBASE_VERSION',    '2.4.0' );
 define( 'FICTBASE_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FICTBASE_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 
 require_once FICTBASE_PLUGIN_DIR . 'includes/class-fictbase.php';
+// Loaded here, ahead of the activator, because the upgrade routine backfills
+// access_level using this class's constants.
+require_once FICTBASE_PLUGIN_DIR . 'includes/class-entitlements.php';
+require_once FICTBASE_PLUGIN_DIR . 'includes/class-pricing.php';
+require_once FICTBASE_PLUGIN_DIR . 'includes/class-orders.php';
+require_once FICTBASE_PLUGIN_DIR . 'includes/class-access.php';
 require_once FICTBASE_PLUGIN_DIR . 'includes/class-activator.php';
 require_once FICTBASE_PLUGIN_DIR . 'includes/class-deactivator.php';
 
