@@ -10,6 +10,20 @@
  * @var object|null $next
  */
 
+/**
+ * The seam an age-gate add-on hooks.
+ *
+ * Free labels; it never hides. An add-on that enforces the label returns true
+ * here and renders its own interstitial on `fictbase_content_gate_render`,
+ * and this view stops -- `return`, not a CSS overlay, so the prose is never in
+ * the response at all. Same argument as Fictbase_Access::redact(): what is not
+ * in the output cannot be leaked by a template, a cache or a view-source.
+ */
+if ( apply_filters( 'fictbase_content_gate', false, $story, $chapter ) ) {
+	do_action( 'fictbase_content_gate_render', $story, $chapter );
+	return;
+}
+
 $read_mins = max( 1, (int) ceil( $chapter->word_count / 200 ) );
 $story_url = home_url( '/story/' . $story->slug . '/' );
 $prev_url  = $prev ? home_url( '/story/' . $story->slug . '/chapter/' . $prev->chapter_number . '/' ) : '';
@@ -76,6 +90,12 @@ $author    = get_userdata( $story->wp_author_id );
 	</header>
 
 	<?php
+	// The story's rating and warnings, compact -- a reader who arrived on a
+	// deep link never saw the story page, so this is their only sight of it.
+	$fb_advisory_story   = $story;
+	$fb_advisory_compact = true;
+	include FICTBASE_PLUGIN_DIR . 'public/views/partials/content-advisory.php';
+
 	// Pro plugin hooks here to add "Previously On" recap, premium gate, etc.
 	do_action( 'fictbase_before_chapter_content', $chapter, $story );
 	?>

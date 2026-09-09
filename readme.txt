@@ -4,7 +4,7 @@ Tags: fiction, web-novel, chapters, stories, writing
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 2.4.0
+Stable tag: 2.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -42,6 +42,14 @@ Platforms like Wattpad and Royal Road give you discovery, then take everything e
 * Light, Dark, and Auto (follows OS) reader themes
 * Adjustable font size and reading width
 * Story archive at `/stories/` with genre and status filters
+* Content rating and content warnings shown before the blurb and before chapter one
+
+**Feeds**
+
+* RSS feed per story at `/story/my-story/feed/` — readers follow new chapters in any reader app
+* Site-wide feed of your latest chapters at `/stories/feed/`
+* Discovered automatically by browsers and reader apps, no configuration
+* Members-only and paid chapters appear as a teaser and a link, never as full text
 
 **Developer and Site Tools**
 
@@ -113,6 +121,29 @@ The free plugin stores no visitor data and sends nothing anywhere. Licence key v
 5. Custom CSS editor (Pro) — scoped CSS for story listing, story page, and chapter reader
 
 == Changelog ==
+
+= 2.5.0 =
+* New: RSS feeds. Every story now has a feed at /story/your-story/feed/, and
+  your latest chapters across every story are at /stories/feed/. Readers follow
+  you in any reader app, browsers and apps find the feed on their own, and both
+  URLs are shown on every FICTBASE admin screen.
+* New: content ratings. Every story carries a rating -- General audiences, Teen
+  and up, Mature, or Explicit -- shown to readers above the blurb and again at
+  the top of every chapter. Existing stories are rated General audiences, so
+  nothing changes on your site until you change it.
+* New: content warnings. Tick the ones that apply from a starting list, or type
+  your own. They appear next to the rating for readers who want to know what
+  they are walking into.
+* Note: a rating is a label, not a lock. It tells readers what is in the story;
+  it does not hide anything from anyone. Enforcing an age check on top of the
+  label is a Pro feature.
+* Security: feeds resolve access as a logged-out visitor, always, whoever
+  fetched them. A members-only or paid chapter is a teaser and a link in the
+  feed even when the author is signed in -- which matters because feeds are
+  cached and re-served to strangers.
+* Fix: upgrading the plugin no longer leaves story and chapter URLs 404ing
+  until Settings > Permalinks is re-saved by hand. The rewrite rules were being
+  flushed before they were registered.
 
 = 2.4.0 =
 * New: reading access levels. Every story and chapter now carries an access

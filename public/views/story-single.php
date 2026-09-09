@@ -9,6 +9,20 @@ if ( empty( $story ) ) {
 	echo '<p>' . esc_html__( 'Story not found.', 'fictbase' ) . '</p>';
 	return;
 }
+/**
+ * The seam an age-gate add-on hooks.
+ *
+ * Free labels; it never hides. An add-on that enforces the label returns true
+ * here and renders its own interstitial on `fictbase_content_gate_render`,
+ * and this view stops -- `return`, not a CSS overlay, so the prose is never in
+ * the response at all. Same argument as Fictbase_Access::redact(): what is not
+ * in the output cannot be leaked by a template, a cache or a view-source.
+ */
+if ( apply_filters( 'fictbase_content_gate', false, $story, null ) ) {
+	do_action( 'fictbase_content_gate_render', $story, null );
+	return;
+}
+
 $bookmark  = isset( $bookmark ) ? $bookmark : null;
 $chapters  = Fictbase_Chapter::get_by_story( $story->id, true );
 $first_url = $chapters
@@ -78,6 +92,12 @@ foreach ( $chapters as $ch ) {
 				<?php endif; ?>
 			</div>
 
+			<?php
+			$fb_advisory_story   = $story;
+			$fb_advisory_compact = false;
+			include FICTBASE_PLUGIN_DIR . 'public/views/partials/content-advisory.php';
+			?>
+
 			<?php if ( $story->description ) : ?>
 			<div class="fb-story-description">
 				<?php echo wp_kses_post( $story->description ); ?>
@@ -114,7 +134,19 @@ foreach ( $chapters as $ch ) {
 
 	<?php if ( $chapters ) : ?>
 	<div class="fb-chapter-section">
-		<p class="fb-chapter-section__heading"><?php echo esc_html__( 'Chapters', 'fictbase' ); ?></p>
+		<p class="fb-chapter-section__heading">
+			<?php echo esc_html__( 'Chapters', 'fictbase' ); ?>
+			<?php
+			// Only for a story a feed actually exists for. An author previewing
+			// a draft can see this page; the feed would 404 for them.
+			if ( in_array( $story->story_status, Fictbase_Story::public_statuses(), true ) ) :
+			?>
+			<a class="fb-feed-link" href="<?php echo esc_url( Fictbase_Feed::story_url( $story->slug ) ); ?>"
+				title="<?php echo esc_attr__( 'Follow this story in any RSS reader', 'fictbase' ); ?>">
+				<?php echo esc_html__( 'RSS', 'fictbase' ); ?>
+			</a>
+			<?php endif; ?>
+		</p>
 		<?php include FICTBASE_PLUGIN_DIR . 'public/views/chapter-list.php'; ?>
 	</div>
 	<?php endif; ?>

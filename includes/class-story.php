@@ -164,6 +164,8 @@ class Fictbase_Story {
 			'cover_image_url' => '',
 			'genre'           => '',
 			'access_level'    => Fictbase_Access::LEVEL_PUBLIC,
+			'content_rating'  => Fictbase_Ratings::default_rating(),
+			'content_warnings' => '',
 		] );
 
 		$slug = self::unique_slug( sanitize_title( $data['title'] ) );
@@ -181,7 +183,14 @@ class Fictbase_Story {
 			// only NULL lets a chapter inherit.
 			'price_cents'         => self::price_or_null( $data['price_cents'] ?? null ),
 			'chapter_price_cents' => self::price_or_null( $data['chapter_price_cents'] ?? null ),
-		], [ '%d', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%d' ] );
+			// A label, not a gate. Fictbase_Ratings fails *down* to 'general'
+			// on anything it does not recognise -- the opposite of
+			// Fictbase_Access, and deliberately so.
+			'content_rating'      => Fictbase_Ratings::sanitize( $data['content_rating'] ),
+			'content_warnings'    => Fictbase_Ratings::sanitize_warnings( $data['content_warnings'] ),
+			// $format is positional: anything appended above needs its type
+			// appended below, in the same order.
+		], [ '%d', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%d', '%s', '%s' ] );
 
 		if ( $inserted === false ) {
 			return new WP_Error( 'db_insert_failed', __( 'Failed to save story. Please try again.', 'fictbase' ), [ 'db_error' => $wpdb->last_error ] );
@@ -242,6 +251,19 @@ class Fictbase_Story {
 				$update[ $price_field ] = self::price_or_null( $data[ $price_field ] );
 				$formats[]              = '%d';
 			}
+		}
+
+		if ( isset( $data['content_rating'] ) ) {
+			$update['content_rating'] = Fictbase_Ratings::sanitize( $data['content_rating'] );
+			$formats[]                = '%s';
+		}
+
+		// array_key_exists, for the same reason as the prices: an empty list is
+		// the writer clearing every warning off the story, and that has to
+		// reach the column.
+		if ( array_key_exists( 'content_warnings', $data ) ) {
+			$update['content_warnings'] = Fictbase_Ratings::sanitize_warnings( $data['content_warnings'] );
+			$formats[]                  = '%s';
 		}
 
 		$update['updated_at'] = current_time( 'mysql' );

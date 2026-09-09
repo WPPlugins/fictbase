@@ -80,7 +80,7 @@ class Fictbase_Sitemap {
 		exit;
 	}
 
-	/** Show the sitemap URL on every FICTBASE admin screen. */
+	/** Show the sitemap and feed URLs on every FICTBASE admin screen. */
 	public function admin_notice(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
@@ -91,10 +91,17 @@ class Fictbase_Sitemap {
 		}
 		$url = home_url( '/fictbase-sitemap.xml' );
 		?>
-		<div class="notice notice-info" style="display:flex;align-items:center;gap:.75rem;">
-			<strong><?php echo esc_html__( 'FICTBASE Sitemap:', 'fictbase' ); ?></strong>
-			<code><?php echo esc_url( $url ); ?></code>
-			<span style="color:#555;">— <?php echo esc_html__( 'Submit this URL to Google Search Console to get your stories and chapters indexed.', 'fictbase' ); ?></span>
+		<div class="notice notice-info">
+			<p style="display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;">
+				<strong><?php echo esc_html__( 'FICTBASE Sitemap:', 'fictbase' ); ?></strong>
+				<code><?php echo esc_url( $url ); ?></code>
+				<span style="color:#555;">— <?php echo esc_html__( 'Submit this URL to Google Search Console to get your stories and chapters indexed.', 'fictbase' ); ?></span>
+			</p>
+			<p style="display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;">
+				<strong><?php echo esc_html__( 'FICTBASE Feed:', 'fictbase' ); ?></strong>
+				<code><?php echo esc_url( Fictbase_Feed::all_url() ); ?></code>
+				<span style="color:#555;">— <?php echo esc_html__( 'Your latest chapters as RSS. Each story also has its own feed at /story/{slug}/feed/.', 'fictbase' ); ?></span>
+			</p>
 		</div>
 		<?php
 	}

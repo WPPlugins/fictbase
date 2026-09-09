@@ -306,6 +306,29 @@ class Fictbase_Admin {
 			);
 		}
 
+		// The rating card is unconditional -- it is a free feature -- but it is
+		// still read behind its own marker rather than assumed, because the
+		// importer and the REST API also reach Fictbase_Story::update() and
+		// neither of them posts this form. Without the marker, saving a story
+		// from anywhere else would clear its warnings.
+		if ( isset( $_POST['fb_ratings_present'] ) ) {
+			$data['content_rating'] = sanitize_text_field( wp_unslash( $_POST['content_rating'] ?? '' ) );
+
+			// Checkboxes send nothing at all when none are ticked, which is why
+			// the marker above exists: [] here has to mean "cleared".
+			$warnings = isset( $_POST['content_warnings'] ) && is_array( $_POST['content_warnings'] )
+				? array_map( 'sanitize_text_field', wp_unslash( $_POST['content_warnings'] ) )
+				: [];
+
+			$custom = sanitize_text_field( wp_unslash( $_POST['content_warnings_custom'] ?? '' ) );
+			if ( $custom !== '' ) {
+				$warnings = array_merge( $warnings, explode( ',', $custom ) );
+			}
+
+			// Fictbase_Ratings does the trimming, de-duplication and capping.
+			$data['content_warnings'] = Fictbase_Ratings::sanitize_warnings( $warnings );
+		}
+
 		// Prices follow the same rule, for the same reason.
 		foreach ( [ 'price_cents', 'chapter_price_cents' ] as $field ) {
 			list( $present, $cents ) = $this->price_from_post( $field );

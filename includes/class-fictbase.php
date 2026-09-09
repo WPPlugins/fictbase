@@ -15,15 +15,19 @@ class Fictbase {
 		add_filter( 'query_vars',     [ $this, 'add_query_vars' ] );
 
 		require_once FICTBASE_PLUGIN_DIR . 'includes/class-genre.php';
+		// Before class-story.php: Fictbase_Story::create() sanitises through it.
+		require_once FICTBASE_PLUGIN_DIR . 'includes/class-ratings.php';
 		require_once FICTBASE_PLUGIN_DIR . 'includes/class-story.php';
 		require_once FICTBASE_PLUGIN_DIR . 'includes/class-chapter.php';
 		require_once FICTBASE_PLUGIN_DIR . 'includes/class-analytics.php';
 		require_once FICTBASE_PLUGIN_DIR . 'includes/class-license.php';
 		require_once FICTBASE_PLUGIN_DIR . 'includes/class-api.php';
 		require_once FICTBASE_PLUGIN_DIR . 'includes/class-sitemap.php';
+		require_once FICTBASE_PLUGIN_DIR . 'includes/class-feed.php';
 
 		( new Fictbase_API() )->init();
 		( new Fictbase_Sitemap() )->init();
+		( new Fictbase_Feed() )->init();
 
 		// Allow Pro plugin to hook in after core classes are loaded.
 		do_action( 'fictbase_loaded' );
@@ -44,6 +48,15 @@ class Fictbase {
 			'index.php?fictbase_story=$matches[1]&fictbase_chapter=$matches[2]',
 			'top'
 		);
+		// Before the bare story rule. Both are anchored so they cannot collide,
+		// but the specific pattern belongs first regardless -- the day someone
+		// relaxes the anchor, the order is what stops /feed/ being read as a
+		// story slug.
+		add_rewrite_rule(
+			'^story/([^/]+)/feed/?$',
+			'index.php?fictbase_story=$matches[1]&fictbase_feed=1',
+			'top'
+		);
 		add_rewrite_rule(
 			'^story/([^/]+)/?$',
 			'index.php?fictbase_story=$matches[1]',
@@ -52,6 +65,11 @@ class Fictbase {
 		add_rewrite_rule(
 			'^my-bookmarks/?$',
 			'index.php?fictbase_bookmarks=1',
+			'top'
+		);
+		add_rewrite_rule(
+			'^stories/feed/?$',
+			'index.php?fictbase_feed=all',
 			'top'
 		);
 		add_rewrite_rule(
@@ -72,6 +90,7 @@ class Fictbase {
 		$vars[] = 'fictbase_bookmarks';
 		$vars[] = 'fictbase_stories';
 		$vars[] = 'fictbase_sitemap';
+		$vars[] = 'fictbase_feed';
 		return $vars;
 	}
 

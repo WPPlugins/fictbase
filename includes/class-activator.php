@@ -25,7 +25,26 @@ class Fictbase_Activator {
 		self::run_migrations( $charset );
 		update_option( 'fictbase_version', FICTBASE_VERSION );
 		self::register_author_role();
-		flush_rewrite_rules();
+
+		// Deferred, and this is not a style choice.
+		//
+		// maybe_upgrade() runs on plugins_loaded. Rewrite rules -- this
+		// plugin's, registered on init, and every other plugin's -- do not
+		// exist yet at that point, so flushing here writes a rule set with
+		// none of them in it. That is why an upgrade used to leave
+		// /story/{slug}/ 404ing until someone opened Settings > Permalinks and
+		// pressed Save, while a fresh activation worked: activate() registers
+		// the rules itself before flushing. Any release that adds a rule --
+		// 2.5.0 adds two, for the feeds -- depends on this being late.
+		//
+		// Priority 99 is after the default-priority init callbacks that
+		// register the rules. The did_action() branch is for the case where
+		// something calls this after init has already run.
+		if ( did_action( 'init' ) ) {
+			flush_rewrite_rules();
+		} else {
+			add_action( 'init', 'flush_rewrite_rules', 99 );
+		}
 	}
 
 	private static function run_migrations( string $charset ): void {
@@ -43,6 +62,8 @@ class Fictbase_Activator {
   access_level    VARCHAR(20) NOT NULL DEFAULT 'public',
   price_cents     INT UNSIGNED DEFAULT NULL,
   chapter_price_cents INT UNSIGNED DEFAULT NULL,
+  content_rating  VARCHAR(20) NOT NULL DEFAULT 'general',
+  content_warnings TEXT DEFAULT NULL,
   created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY  (id),

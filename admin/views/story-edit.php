@@ -23,6 +23,24 @@ $cur_access = $is_new
 	: Fictbase_Access::sanitize_level( $story->access_level ?? '' );
 $is_pro     = Fictbase_License::is_pro_active();
 
+$cur_rating = $is_new
+	? Fictbase_Ratings::default_rating()
+	: Fictbase_Ratings::story_rating( $story );
+$cur_warnings = $is_new ? [] : Fictbase_Ratings::story_warnings( $story );
+
+// A warning the writer typed themselves is not in the suggested list, so it
+// gets no checkbox. Those go back into the free-text box rather than being
+// silently dropped the next time the story is saved. Compared case-insensitively
+// so a re-typed "self-harm" does not come back as a duplicate of the checkbox.
+$fb_suggested   = Fictbase_Ratings::suggested();
+$fb_suggested_k = array_map( 'strtolower', $fb_suggested );
+$cur_custom     = [];
+foreach ( $cur_warnings as $fb_w ) {
+	if ( ! in_array( strtolower( $fb_w ), $fb_suggested_k, true ) ) {
+		$cur_custom[] = $fb_w;
+	}
+}
+
 $statuses = [
 	'draft'     => [ 'label' => __( 'Draft',     'fictbase' ), 'icon' => '✏️',  'desc' => __( 'Only you can see it',         'fictbase' ), 'color' => '#6b7280', 'bg' => '#f3f4f6' ],
 	'ongoing'   => [ 'label' => __( 'Ongoing',   'fictbase' ), 'icon' => '🟢', 'desc' => __( 'Actively publishing chapters', 'fictbase' ), 'color' => '#16a34a', 'bg' => '#f0fdf4' ],
@@ -151,6 +169,64 @@ $statuses = [
 						</label>
 					</div>
 					<?php endforeach; ?>
+				</div>
+			</div>
+
+			<!-- Rating and content warnings -->
+			<div class="fb-card">
+				<p class="fb-card-title"><?php echo esc_html__( '⚠️ Rating &amp; Content Warnings', 'fictbase' ); ?></p>
+				<p class="fb-hint" style="margin:-8px 0 16px"><?php echo esc_html__( 'Tell readers what they are walking into. This labels the story on its page and in search — it does not hide anything from anyone.', 'fictbase' ); ?></p>
+
+				<?php
+				// One marker for the whole card, so the save handler can tell
+				// "the writer cleared every warning" from "this form never
+				// carried the field". Without it, an importer or an older form
+				// posting without this section would wipe the warnings off
+				// every story it touched.
+				?>
+				<input type="hidden" name="fb_ratings_present" value="1">
+
+				<div class="fb-field">
+					<label class="fb-label"><?php echo esc_html__( 'Content Rating', 'fictbase' ); ?></label>
+					<div class="fb-status-grid">
+						<?php foreach ( Fictbase_Ratings::options() as $fb_val => $fb_label ) : ?>
+						<div class="fb-status-item">
+							<input type="radio" id="fb-rating-<?php echo esc_attr( $fb_val ); ?>"
+								name="content_rating" value="<?php echo esc_attr( $fb_val ); ?>"
+								<?php checked( $cur_rating, $fb_val ); ?>>
+							<label class="fb-status-label" for="fb-rating-<?php echo esc_attr( $fb_val ); ?>">
+								<span class="fb-status-icon"><?php echo esc_html( Fictbase_Ratings::icon( $fb_val ) ); ?></span>
+								<span class="fb-status-text">
+									<strong><?php echo esc_html( $fb_label ); ?></strong>
+									<span><?php echo esc_html( Fictbase_Ratings::description( $fb_val ) ); ?></span>
+								</span>
+							</label>
+						</div>
+						<?php endforeach; ?>
+					</div>
+				</div>
+
+				<div class="fb-field" style="margin-top:18px">
+					<label class="fb-label"><?php echo esc_html__( 'Content Warnings', 'fictbase' ); ?></label>
+					<p class="fb-hint" style="margin-bottom:10px"><?php echo esc_html__( 'Optional. Tick anything that appears in this story. Readers see these above the blurb and before chapter one.', 'fictbase' ); ?></p>
+					<div class="fb-warn-grid">
+						<?php foreach ( $fb_suggested as $fb_i => $fb_warning ) : ?>
+						<div class="fb-warn-item">
+							<input type="checkbox" id="fb-warn-<?php echo absint( $fb_i ); ?>"
+								name="content_warnings[]" value="<?php echo esc_attr( $fb_warning ); ?>"
+								<?php checked( in_array( strtolower( $fb_warning ), array_map( 'strtolower', $cur_warnings ), true ) ); ?>>
+							<label class="fb-warn-label" for="fb-warn-<?php echo absint( $fb_i ); ?>">
+								<?php echo esc_html( $fb_warning ); ?>
+							</label>
+						</div>
+						<?php endforeach; ?>
+					</div>
+					<label class="fb-label" for="fb-warn-custom" style="margin-top:14px;display:block">
+						<?php echo esc_html__( 'Anything else', 'fictbase' ); ?>
+					</label>
+					<input type="text" id="fb-warn-custom" name="content_warnings_custom" class="fb-input"
+						value="<?php echo esc_attr( implode( ', ', $cur_custom ) ); ?>"
+						placeholder="<?php echo esc_attr__( 'Separate with commas', 'fictbase' ); ?>">
 				</div>
 			</div>
 
