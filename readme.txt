@@ -4,7 +4,7 @@ Tags: fiction, web-novel, chapters, stories, writing
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 2.5.0
+Stable tag: 2.6.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -50,6 +50,15 @@ Platforms like Wattpad and Royal Road give you discovery, then take everything e
 * Site-wide feed of your latest chapters at `/stories/feed/`
 * Discovered automatically by browsers and reader apps, no configuration
 * Members-only and paid chapters appear as a teaser and a link, never as full text
+
+**Search**
+
+* Search your stories and chapters at `/stories/search/` — a search box sits on the story archive
+* Finds stories by title and blurb, chapters by title and by the words inside them
+* Results show the matching sentence with your term highlighted
+* Members-only and paid chapters are found by title only — their text is never quoted in results
+* Uses a MySQL full-text index where the server supports one, and works without it either way
+* A theme search that finds nothing sends the reader here instead of to an empty page
 
 **Developer and Site Tools**
 
@@ -121,6 +130,24 @@ The free plugin stores no visitor data and sends nothing anywhere. Licence key v
 5. Custom CSS editor (Pro) — scoped CSS for story listing, story page, and chapter reader
 
 == Changelog ==
+
+= 2.6.0 =
+* New: search. Readers can search your stories and chapters at
+  /stories/search/, and a search box now sits at the top of the story archive.
+  Chapters are searched by their full text, not just their titles, so a reader
+  who remembers a line can find the chapter it is in.
+* New: results show the sentence the term was found in, with the term
+  highlighted, so a reader can tell which hit is the one they meant.
+* New: if your theme's own search box finds nothing, the reader is sent to the
+  FICTBASE results instead of to an empty page. WordPress search only looks at
+  posts and pages, and your chapters are not posts.
+* Security: members-only and paid chapters are found by their title and never
+  by their text, and results never quote a locked chapter. This does not change
+  based on who is searching, so a results page cached for one reader is safe to
+  serve to the next.
+* Note: search uses a MySQL full-text index when the server supports one and
+  falls back to a slower plain match when it does not. The index is built once,
+  on upgrade, and nothing is required from you either way.
 
 = 2.5.0 =
 * New: RSS feeds. Every story now has a feed at /story/your-story/feed/, and

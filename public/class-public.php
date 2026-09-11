@@ -95,6 +95,38 @@ class Fictbase_Public {
 			exit;
 		}
 
+		// Search results virtual page — /stories/search/?fb_q=...
+		if ( get_query_var( 'fictbase_search' ) ) {
+			$this->enqueue_assets_once();
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$term = Fictbase_Search::sanitize_term( $_GET['fb_q'] ?? '' );
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$paged = max( 1, absint( $_GET['paged'] ?? 1 ) );
+			// Set by the core-search rescue redirect, so the page can explain
+			// why the reader is somewhere they did not click to.
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$from_site = isset( $_GET['fb_from'] ) && 'site' === $_GET['fb_from'];
+
+			$results     = Fictbase_Search::search( $term, [ 'paged' => $paged ] );
+			$theme_class = $this->get_theme_class();
+
+			// Same reason core marks its own search results noindex: every
+			// term is a distinct URL, and letting a crawler enumerate them
+			// buries the story pages under near-duplicate result pages.
+			add_filter( 'wp_robots', 'wp_robots_no_robots' );
+
+			$this->prepare_virtual_page(
+				$term !== ''
+					/* translators: %s: the search term */
+					? sprintf( __( 'Search results for “%s”', 'fictbase' ), $term )
+					: __( 'Search stories', 'fictbase' )
+			);
+			get_header();
+			include FICTBASE_PLUGIN_DIR . 'public/views/search-results.php';
+			get_footer();
+			exit;
+		}
+
 		// Stories listing virtual page
 		if ( get_query_var( 'fictbase_stories' ) ) {
 			$this->enqueue_assets_once();

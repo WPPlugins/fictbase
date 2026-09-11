@@ -207,6 +207,76 @@ class Fictbase_Activator {
 ) $charset;" );
 
 		self::migrate_premium_to_access_level();
+		self::ensure_fulltext_indexes();
+	}
+
+	/**
+	 * Add the FULLTEXT indexes search uses, once, without ever being fatal.
+	 *
+	 * Not part of the CREATE TABLE blocks above on purpose. dbDelta creates a
+	 * FULLTEXT KEY inside a CREATE TABLE for a fresh install, but its index
+	 * comparison does not reliably recognise one on a table that already
+	 * exists, so on every upgrade it can decide the index is missing and
+	 * re-issue the ADD. One mechanism that works everywhere beats two that
+	 * disagree on existing sites, so both cases come through here.
+	 *
+	 * Three things this has to survive:
+	 *
+	 * 1. The index already being there -- checked first, so this is a no-op on
+	 *    every upgrade after the one that adds it.
+	 * 2. The ALTER being refused. Old MySQL without InnoDB FULLTEXT, a locked
+	 *    table, a host that forbids DDL. Errors are suppressed and the search
+	 *    falls back to LIKE, which returns the same rows more slowly.
+	 * 3. The ALTER being *slow*. Building a FULLTEXT index over a LONGTEXT
+	 *    column on a large catalogue can outlast max_execution_time, and this
+	 *    runs on plugins_loaded during somebody's page load. So the attempt is
+	 *    recorded before it is made, never after: a request that dies halfway
+	 *    through must not leave the next request retrying the same slow ALTER
+	 *    forever. One attempt per index per site, and a site that lost the
+	 *    race stays on LIKE rather than becoming unusable.
+	 */
+	private static function ensure_fulltext_indexes(): void {
+		global $wpdb;
+
+		require_once FICTBASE_PLUGIN_DIR . 'includes/class-search.php';
+
+		$targets = [
+			[ $wpdb->prefix . 'fictbase_chapters', Fictbase_Search::INDEX_CHAPTERS, 'title, content' ],
+			[ $wpdb->prefix . 'fictbase_stories',  Fictbase_Search::INDEX_STORIES,  'title, description' ],
+		];
+
+		$attempted = (array) get_option( 'fictbase_fulltext_attempted', [] );
+		$changed   = false;
+
+		foreach ( $targets as list( $table, $index, $columns ) ) {
+			if ( in_array( $index, $attempted, true ) || self::index_exists( $table, $index ) ) {
+				continue;
+			}
+
+			$attempted[] = $index;
+			update_option( 'fictbase_fulltext_attempted', $attempted, false );
+
+			$suppress = $wpdb->suppress_errors( true );
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$wpdb->query( "ALTER TABLE {$table} ADD FULLTEXT {$index} ({$columns})" );
+			$wpdb->suppress_errors( $suppress );
+			$changed = true;
+		}
+
+		if ( $changed ) {
+			Fictbase_Search::forget_engine();
+		}
+	}
+
+	private static function index_exists( string $table, string $index ): bool {
+		global $wpdb;
+
+		return (bool) $wpdb->get_var( $wpdb->prepare(
+			"SELECT COUNT(*) FROM information_schema.STATISTICS
+			 WHERE table_schema = DATABASE() AND table_name = %s AND index_name = %s",
+			$table,
+			$index
+		) );
 	}
 
 	/**

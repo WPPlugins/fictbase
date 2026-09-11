@@ -49,6 +49,12 @@ if ( ! function_exists( 'fictbase_stories_filter_url' ) ) {
 		<?php endif; ?>
 	</div>
 
+	<?php
+	$fb_search_term    = '';
+	$fb_search_compact = true;
+	include FICTBASE_PLUGIN_DIR . 'public/views/partials/search-form.php';
+	?>
+
 	<!-- Filter bar -->
 	<div class="fb-filter-bar">
 

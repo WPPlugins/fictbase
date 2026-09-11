@@ -24,10 +24,12 @@ class Fictbase {
 		require_once FICTBASE_PLUGIN_DIR . 'includes/class-api.php';
 		require_once FICTBASE_PLUGIN_DIR . 'includes/class-sitemap.php';
 		require_once FICTBASE_PLUGIN_DIR . 'includes/class-feed.php';
+		require_once FICTBASE_PLUGIN_DIR . 'includes/class-search.php';
 
 		( new Fictbase_API() )->init();
 		( new Fictbase_Sitemap() )->init();
 		( new Fictbase_Feed() )->init();
+		( new Fictbase_Search() )->init();
 
 		// Allow Pro plugin to hook in after core classes are loaded.
 		do_action( 'fictbase_loaded' );
@@ -73,6 +75,11 @@ class Fictbase {
 			'top'
 		);
 		add_rewrite_rule(
+			'^stories/search/?$',
+			'index.php?fictbase_search=1',
+			'top'
+		);
+		add_rewrite_rule(
 			'^stories/?$',
 			'index.php?fictbase_stories=1',
 			'top'
@@ -91,6 +98,7 @@ class Fictbase {
 		$vars[] = 'fictbase_stories';
 		$vars[] = 'fictbase_sitemap';
 		$vars[] = 'fictbase_feed';
+		$vars[] = 'fictbase_search';
 		return $vars;
 	}
 

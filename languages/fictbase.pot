@@ -2,14 +2,14 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: FICTBASE 2.5.0\n"
+"Project-Id-Version: FICTBASE 2.6.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/fictbase\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-09-08T03:45:28+00:00\n"
+"POT-Creation-Date: 2026-09-08T04:29:33+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: fictbase\n"
@@ -66,9 +66,10 @@ msgstr ""
 #: admin/class-admin.php:141
 #: admin/views/analytics.php:47
 #: admin/views/stories-list.php:46
-#: includes/class-fictbase.php:100
-#: public/class-public.php:122
+#: includes/class-fictbase.php:108
+#: public/class-public.php:154
 #: public/views/chapter-single.php:65
+#: public/views/search-results.php:33
 #: public/views/stories-archive.php:35
 #: public/views/stories-archive.php:41
 #: public/views/story-single.php:51
@@ -82,7 +83,7 @@ msgstr ""
 
 #: admin/class-admin.php:143
 #: admin/views/genres.php:10
-#: includes/class-fictbase.php:129
+#: includes/class-fictbase.php:137
 msgid "Genres"
 msgstr ""
 
@@ -221,7 +222,7 @@ msgstr ""
 
 #: admin/views/analytics.php:67
 #: admin/views/stories-list.php:35
-#: includes/class-fictbase.php:101
+#: includes/class-fictbase.php:109
 msgid "Story"
 msgstr ""
 
@@ -232,12 +233,12 @@ msgstr ""
 #: admin/views/chapter-edit.php:12
 #: admin/views/chapter-edit.php:227
 #: admin/views/chapters-list.php:53
-#: includes/class-fictbase.php:116
+#: includes/class-fictbase.php:124
 msgid "Add Chapter"
 msgstr ""
 
 #: admin/views/chapter-edit.php:12
-#: includes/class-fictbase.php:117
+#: includes/class-fictbase.php:125
 msgid "Edit Chapter"
 msgstr ""
 
@@ -533,8 +534,10 @@ msgid "Free plan"
 msgstr ""
 
 #. translators: %d: number of stories on this site
+#. translators: %d: number of matching stories
 #. translators: %d: total number of stories in the archive
 #: admin/views/getting-started.php:39
+#: public/views/search-results.php:92
 #: public/views/stories-archive.php:46
 #, php-format
 msgid "%d story"
@@ -905,7 +908,7 @@ msgstr ""
 
 #: admin/views/stories-list.php:65
 #: admin/views/stories-list.php:100
-#: includes/class-fictbase.php:114
+#: includes/class-fictbase.php:122
 #: public/views/story-single.php:138
 msgid "Chapters"
 msgstr ""
@@ -916,13 +919,13 @@ msgstr ""
 
 #: admin/views/stories-list.php:80
 #: admin/views/story-edit.php:46
-#: public/views/stories-archive.php:76
+#: public/views/stories-archive.php:82
 msgid "Ongoing"
 msgstr ""
 
 #: admin/views/stories-list.php:81
 #: admin/views/story-edit.php:47
-#: public/views/stories-archive.php:77
+#: public/views/stories-archive.php:83
 msgid "Completed"
 msgstr ""
 
@@ -940,7 +943,7 @@ msgid "Add New Story"
 msgstr ""
 
 #: admin/views/story-edit.php:6
-#: includes/class-fictbase.php:103
+#: includes/class-fictbase.php:111
 msgid "Edit Story"
 msgstr ""
 
@@ -1168,7 +1171,7 @@ msgstr ""
 msgid "Public — anyone can read it"
 msgstr ""
 
-#: includes/class-activator.php:278
+#: includes/class-activator.php:348
 msgid "Fiction Author"
 msgstr ""
 
@@ -1215,15 +1218,15 @@ msgstr ""
 msgid "This story is not published."
 msgstr ""
 
-#: includes/class-fictbase.php:102
+#: includes/class-fictbase.php:110
 msgid "Add Story"
 msgstr ""
 
-#: includes/class-fictbase.php:115
+#: includes/class-fictbase.php:123
 msgid "Chapter"
 msgstr ""
 
-#: includes/class-fictbase.php:136
+#: includes/class-fictbase.php:144
 msgid "Story Tags"
 msgstr ""
 
@@ -1349,8 +1352,20 @@ msgstr ""
 msgid "Activate Pro →"
 msgstr ""
 
+#. translators: %s: the search term
+#: public/class-public.php:121
+#, php-format
+msgid "Search results for “%s”"
+msgstr ""
+
+#: public/class-public.php:122
+#: public/views/search-results.php:43
+msgid "Search stories"
+msgstr ""
+
 #: public/views/bookmarks-page.php:13
 #: public/views/chapter-single.php:64
+#: public/views/search-results.php:32
 #: public/views/stories-archive.php:34
 #: public/views/story-single.php:50
 msgid "Home"
@@ -1609,21 +1624,54 @@ msgstr ""
 msgid "All chapters"
 msgstr ""
 
-#: public/views/stories-archive.php:60
-msgid "All genres"
+#: public/views/partials/search-form.php:25
+msgid "Search stories and chapters"
 msgstr ""
 
-#: public/views/stories-archive.php:75
-msgid "All"
+#: public/views/partials/search-form.php:34
+msgid "Title, character, a line you remember…"
 msgstr ""
 
-#: public/views/stories-archive.php:92
-msgid "No stories found. Try a different filter."
+#: public/views/partials/search-form.php:37
+#: public/views/search-results.php:34
+msgid "Search"
 msgstr ""
 
+#. translators: %s: the search term
+#: public/views/search-results.php:46
+#, php-format
+msgid "Results for “%s”"
+msgstr ""
+
+#: public/views/search-results.php:59
+msgid "Nothing on the rest of the site matched, so here is what turned up in the stories."
+msgstr ""
+
+#: public/views/search-results.php:66
+msgid "Type a title, a character, or a line you remember."
+msgstr ""
+
+#. translators: %s: the search term
+#: public/views/search-results.php:74
+#, php-format
+msgid "Nothing matched “%s”."
+msgstr ""
+
+#: public/views/search-results.php:77
+msgid "Try a single word, or check the spelling of a name."
+msgstr ""
+
+#: public/views/search-results.php:81
+msgid "Browse all stories"
+msgstr ""
+
+#. translators: %d: number of published chapters
+#. translators: %d: number of matching chapters
 #. translators: %d: number of published chapters in the story
 #. translators: %d: number of chapters in the story
-#: public/views/stories-archive.php:126
+#: public/views/search-results.php:111
+#: public/views/search-results.php:141
+#: public/views/stories-archive.php:132
 #: public/views/story-archive.php:38
 #: public/views/story-single.php:85
 #, php-format
@@ -1632,35 +1680,80 @@ msgid_plural "%d chapters"
 msgstr[0] ""
 msgstr[1] ""
 
-#: public/views/stories-archive.php:132
-#: public/views/story-archive.php:43
-msgid "Read Now"
+#. translators: %d: how many further matching stories are not shown
+#: public/views/search-results.php:128
+#, php-format
+msgid "%d more story matched."
+msgid_plural "%d more stories matched."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: chapter number, 2: chapter title
+#: public/views/search-results.php:158
+#, php-format
+msgid "Chapter %1$d — %2$s"
 msgstr ""
 
-#: public/views/stories-archive.php:141
-msgid "Stories pagination"
+#: public/views/search-results.php:164
+msgid "🔒 Paid"
 msgstr ""
 
-#: public/views/stories-archive.php:144
-msgid "Previous page"
+#: public/views/search-results.php:165
+msgid "🔒 Members"
 msgstr ""
 
-#: public/views/stories-archive.php:145
+#: public/views/search-results.php:173
+msgid "The title matched. This chapter has to be unlocked to read it."
+msgstr ""
+
+#: public/views/search-results.php:183
+msgid "Search results pagination"
+msgstr ""
+
+#: public/views/search-results.php:187
+#: public/views/stories-archive.php:151
 msgid "Previous"
 msgstr ""
 
 #. translators: 1: current page number, 2: total page count
-#: public/views/stories-archive.php:152
+#: public/views/search-results.php:194
+#: public/views/stories-archive.php:158
 #, php-format
 msgid "Page %1$d of %2$d"
 msgstr ""
 
-#: public/views/stories-archive.php:157
-msgid "Next page"
+#: public/views/search-results.php:201
+#: public/views/stories-archive.php:164
+msgid "Next"
 msgstr ""
 
-#: public/views/stories-archive.php:158
-msgid "Next"
+#: public/views/stories-archive.php:66
+msgid "All genres"
+msgstr ""
+
+#: public/views/stories-archive.php:81
+msgid "All"
+msgstr ""
+
+#: public/views/stories-archive.php:98
+msgid "No stories found. Try a different filter."
+msgstr ""
+
+#: public/views/stories-archive.php:138
+#: public/views/story-archive.php:43
+msgid "Read Now"
+msgstr ""
+
+#: public/views/stories-archive.php:147
+msgid "Stories pagination"
+msgstr ""
+
+#: public/views/stories-archive.php:150
+msgid "Previous page"
+msgstr ""
+
+#: public/views/stories-archive.php:163
+msgid "Next page"
 msgstr ""
 
 #: public/views/story-archive.php:10
