@@ -4,7 +4,7 @@ Tags: fiction, web-novel, chapters, stories, writing
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 2.6.0
+Stable tag: 2.7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -59,6 +59,15 @@ Platforms like Wattpad and Royal Road give you discovery, then take everything e
 * Members-only and paid chapters are found by title only — their text is never quoted in results
 * Uses a MySQL full-text index where the server supports one, and works without it either way
 * A theme search that finds nothing sends the reader here instead of to an empty page
+
+**Tags**
+
+* Tag a story with as many labels as fit it — "slow burn", "found family", "enemies to lovers"
+* Every tag gets its own page at `/stories/tag/slow-burn/` listing the stories that carry it
+* Tags are typed into the story editor; ones you have already used are offered as one-click chips
+* Spelling does not fork the tag — "Slow Burn", "slow burn" and "Slow-Burn" are the same one
+* Tag pages are in your sitemap and are meant to be indexed, so readers can find you by what you write
+* Rename a tag anywhere it is used from the Tags screen; the web address never changes, so nothing breaks
 
 **Developer and Site Tools**
 
@@ -130,6 +139,26 @@ The free plugin stores no visitor data and sends nothing anywhere. Licence key v
 5. Custom CSS editor (Pro) — scoped CSS for story listing, story page, and chapter reader
 
 == Changelog ==
+
+= 2.7.0 =
+* New: tags. Give a story as many tags as fit it — "slow burn", "found family",
+  "enemies to lovers" — from a field in the story editor. Tags you have already
+  used are offered as chips, so you click rather than retype them.
+* New: every tag gets its own page at /stories/tag/slow-burn/ listing the
+  stories that carry it, and those pages are in your sitemap. Readers looking
+  for what you write can now land on you directly.
+* New: a story page shows its tags under the blurb, so a reader who liked one
+  story has somewhere to go next.
+* New: a Tags screen under FICTBASE for renaming a tag everywhere it is used,
+  or removing one. Renaming changes the label only — the web address of the tag
+  page stays put, so nothing that already links to it breaks.
+* Note: different spellings of the same tag are one tag. "Slow Burn", "slow
+  burn" and "Slow-Burn" all land on the same page rather than splitting your
+  stories across three near-identical archives.
+* Fix: removed two taxonomy registrations, fb_genre and fb_tag, that could
+  never hold anything. They were attached to a post type this plugin does not
+  create, so both were empty on every install; nothing read from them and
+  nothing is lost.
 
 = 2.6.0 =
 * New: search. Readers can search your stories and chapters at

@@ -9,6 +9,7 @@
 .fictbase-stories,
 .fictbase-stories-page,
 .fictbase-search-page,
+.fictbase-tag-page,
 .fictbase-login-widget,
 .fictbase-bookmarks-page {
   --fb-accent:      #4f46e5;
@@ -41,6 +42,7 @@
 .fictbase-stories *,
 .fictbase-stories-page *,
 .fictbase-search-page *,
+.fictbase-tag-page *,
 .fictbase-login-widget *,
 .fictbase-bookmarks-page * {
   box-sizing: border-box;
@@ -1035,6 +1037,7 @@ details[open] .fb-recap { border-bottom: none; }
   .fictbase-story-page,
   .fictbase-stories-page,
   .fictbase-search-page,
+  .fictbase-tag-page,
   .fictbase-bookmarks-page { padding: 24px 16px 48px; }
 }
 
@@ -1789,4 +1792,94 @@ details[open] .fb-recap { border-bottom: none; }
 @media (max-width: 560px) {
   .fb-search-form__row { flex-direction: column; }
   .fb-search-form__submit { width: 100%; }
+}
+
+/* ===================================================================
+   TAGS — chips on a story page, and the tag archive (/stories/tag/x/)
+   =================================================================== */
+
+.fictbase-tag-page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 40px 24px 72px;
+}
+
+.fb-archive-eyebrow {
+  margin: 0 0 2px;
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--fb-muted);
+  flex-basis: 100%;
+}
+
+.fb-story-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 18px;
+}
+
+/* Styled off the tokens rather than literal colours, so the dark and auto
+   themes get the chip for free -- the token block above is what changes. */
+.fb-tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border: 1px solid var(--fb-border);
+  border-radius: 999px;
+  background: var(--fb-surface);
+  color: var(--fb-muted) !important;
+  font-size: .78rem;
+  font-weight: 600;
+  line-height: 1.6;
+  text-decoration: none;
+  transition: border-color .15s, color .15s, background .15s;
+}
+
+.fb-tag-chip:hover,
+.fb-tag-chip:focus-visible {
+  border-color: var(--fb-accent);
+  background: var(--fb-accent-bg);
+  color: var(--fb-accent) !important;
+}
+
+.fb-tag-chip__count {
+  font-size: .68rem;
+  font-weight: 700;
+  color: var(--fb-light);
+  font-variant-numeric: tabular-nums;
+}
+
+.fb-tag-cloud {
+  margin: 48px 0 0;
+  padding: 24px 0 0;
+  border-top: 1px solid var(--fb-border);
+}
+
+.fb-tag-cloud__label {
+  margin: 0 0 12px;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--fb-muted);
+}
+
+.fb-tag-cloud__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* The token block does the rest; only the accent-tinted hover needs a nudge
+   so it does not go near-white on a dark ground. */
+.fb-theme-dark .fb-tag-chip:hover,
+.fb-theme-dark .fb-tag-chip:focus-visible { background: #1e1b4b; color: #a5b4fc !important; }
+
+@media (prefers-color-scheme: dark) {
+  .fb-theme-auto .fb-tag-chip:hover,
+  .fb-theme-auto .fb-tag-chip:focus-visible { background: #1e1b4b; color: #a5b4fc !important; }
 }

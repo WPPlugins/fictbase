@@ -10,13 +10,13 @@ class Fictbase {
 		// No load_plugin_textdomain() call: WordPress has loaded translations for
 		// a plugin's own text domain automatically since 4.6.
 		add_action( 'init',           [ $this, 'register_post_types' ] );
-		add_action( 'init',           [ $this, 'register_taxonomies' ] );
 		add_action( 'init',           [ $this, 'add_rewrite_rules' ] );
 		add_filter( 'query_vars',     [ $this, 'add_query_vars' ] );
 
 		require_once FICTBASE_PLUGIN_DIR . 'includes/class-genre.php';
 		// Before class-story.php: Fictbase_Story::create() sanitises through it.
 		require_once FICTBASE_PLUGIN_DIR . 'includes/class-ratings.php';
+		require_once FICTBASE_PLUGIN_DIR . 'includes/class-tag.php';
 		require_once FICTBASE_PLUGIN_DIR . 'includes/class-story.php';
 		require_once FICTBASE_PLUGIN_DIR . 'includes/class-chapter.php';
 		require_once FICTBASE_PLUGIN_DIR . 'includes/class-analytics.php';
@@ -80,6 +80,11 @@ class Fictbase {
 			'top'
 		);
 		add_rewrite_rule(
+			'^stories/tag/([^/]+)/?$',
+			'index.php?fictbase_tag=$matches[1]',
+			'top'
+		);
+		add_rewrite_rule(
 			'^stories/?$',
 			'index.php?fictbase_stories=1',
 			'top'
@@ -99,6 +104,7 @@ class Fictbase {
 		$vars[] = 'fictbase_sitemap';
 		$vars[] = 'fictbase_feed';
 		$vars[] = 'fictbase_search';
+		$vars[] = 'fictbase_tag';
 		return $vars;
 	}
 
@@ -132,19 +138,13 @@ class Fictbase {
 		] );
 	}
 
-	public function register_taxonomies() {
-		register_taxonomy( 'fb_genre', 'fb_story', [
-			'label'        => __( 'Genres', 'fictbase' ),
-			'rewrite'      => false,
-			'hierarchical' => true,
-			'show_in_rest' => true,
-		] );
-
-		register_taxonomy( 'fb_tag', 'fb_story', [
-			'label'        => __( 'Story Tags', 'fictbase' ),
-			'rewrite'      => false,
-			'hierarchical' => false,
-			'show_in_rest' => true,
-		] );
-	}
+	// register_taxonomies() was removed in 2.7.0.
+	//
+	// It registered fb_genre and fb_tag against the fb_story post type. No
+	// fb_story post is ever created -- stories are rows in fictbase_stories --
+	// so neither taxonomy could ever hold a term, and nothing in the plugin
+	// read from them. fb_genre was additionally shadowed by the real
+	// fictbase_genres table, and fb_tag is now the fictbase_tags join table.
+	// Nothing to migrate: both taxonomies were empty on every install by
+	// construction.
 }

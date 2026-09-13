@@ -105,6 +105,27 @@ class Fictbase_Activator {
 
 		self::seed_default_genres();
 
+		dbDelta( "CREATE TABLE {$wpdb->prefix}fictbase_tags (
+  id         BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  name       VARCHAR(60) NOT NULL,
+  slug       VARCHAR(80) NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY  (id),
+  UNIQUE KEY slug (slug)
+) $charset;" );
+
+		// (story_id, tag_id) is the primary key rather than a surrogate id
+		// with a unique index on top. It is the same guarantee with one fewer
+		// column and one fewer index, and it is what lets Fictbase_Tag::attach()
+		// be an INSERT IGNORE instead of a check-then-insert race.
+		dbDelta( "CREATE TABLE {$wpdb->prefix}fictbase_story_tags (
+  story_id   BIGINT UNSIGNED NOT NULL,
+  tag_id     BIGINT UNSIGNED NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY  (story_id, tag_id),
+  KEY tag_id (tag_id)
+) $charset;" );
+
 		dbDelta( "CREATE TABLE {$wpdb->prefix}fictbase_chapter_views (
   id          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   chapter_id  BIGINT UNSIGNED NOT NULL,

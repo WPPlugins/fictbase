@@ -23,8 +23,9 @@ if ( apply_filters( 'fictbase_content_gate', false, $story, null ) ) {
 	return;
 }
 
-$bookmark  = isset( $bookmark ) ? $bookmark : null;
-$chapters  = Fictbase_Chapter::get_by_story( $story->id, true );
+$bookmark   = isset( $bookmark ) ? $bookmark : null;
+$story_tags = Fictbase_Tag::for_story( (int) $story->id );
+$chapters   = Fictbase_Chapter::get_by_story( $story->id, true );
 $first_url = $chapters
 	? home_url( '/story/' . $story->slug . '/chapter/1/' )
 	: '';
@@ -103,6 +104,30 @@ foreach ( $chapters as $ch ) {
 				<?php echo wp_kses_post( $story->description ); ?>
 			</div>
 			<?php endif; ?>
+
+			<?php if ( $story_tags ) : ?>
+			<div class="fb-story-tags">
+				<?php foreach ( $story_tags as $fb_tag ) : ?>
+				<a class="fb-tag-chip" href="<?php echo esc_url( Fictbase_Tag::url( $fb_tag->slug ) ); ?>"
+					rel="tag"><?php echo esc_html( $fb_tag->name ); ?></a>
+				<?php endforeach; ?>
+			</div>
+			<?php endif; ?>
+
+			<?php
+			/**
+			 * Fires after a story's tags, whether or not it has any.
+			 *
+			 * The seam a related-stories add-on hooks: tags are the only
+			 * signal in the free plugin that says two stories are alike, and
+			 * this is the point in the page where a reader is already
+			 * deciding what to read next.
+			 *
+			 * @param object   $story
+			 * @param object[] $story_tags
+			 */
+			do_action( 'fictbase_after_story_tags', $story, $story_tags );
+			?>
 
 			<div class="fb-story-actions">
 				<?php if ( $continue_url ) : ?>

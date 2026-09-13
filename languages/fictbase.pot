@@ -2,14 +2,14 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: FICTBASE 2.6.0\n"
+"Project-Id-Version: FICTBASE 2.7.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/fictbase\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-09-08T04:29:33+00:00\n"
+"POT-Creation-Date: 2026-09-08T18:46:25+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: fictbase\n"
@@ -17,8 +17,8 @@ msgstr ""
 #. Plugin Name of the plugin
 #. Author of the plugin
 #: fictbase.php
-#: admin/class-admin.php:133
-#: admin/class-admin.php:134
+#: admin/class-admin.php:135
+#: admin/class-admin.php:136
 msgid "FICTBASE"
 msgstr ""
 
@@ -37,148 +37,120 @@ msgstr ""
 msgid "https://fictbase.com"
 msgstr ""
 
-#: admin/class-admin.php:51
+#: admin/class-admin.php:53
 msgid "FICTBASE: check your page cache."
 msgstr ""
 
 #. translators: %s: name of the detected caching plugin or server cache
-#: admin/class-admin.php:55
+#: admin/class-admin.php:57
 #, php-format
 msgid "%s is running on this site and you have chapters that are not public. FICTBASE marks those pages private, but if your cache is set to ignore that, a logged-in reader's unlocked page can be served to everyone else. Exclude /story/ from your full-page cache to be certain."
 msgstr ""
 
-#: admin/class-admin.php:117
+#: admin/class-admin.php:119
 msgid "FICTBASE: readers cannot create an account."
 msgstr ""
 
-#: admin/class-admin.php:119
+#: admin/class-admin.php:121
 msgid "You have chapters that are not public, but registration is switched off on this site. A reader who does not already have an account here can never get past the login wall, and on a paid chapter the buy button never appears at all."
 msgstr ""
 
-#: admin/class-admin.php:121
+#: admin/class-admin.php:123
 msgid "Turn on \"Anyone can register\" in Settings → General"
 msgstr ""
 
-#: admin/class-admin.php:123
+#: admin/class-admin.php:125
 msgid "and leave the default role as Subscriber."
 msgstr ""
 
-#: admin/class-admin.php:141
+#: admin/class-admin.php:143
 #: admin/views/analytics.php:47
 #: admin/views/stories-list.php:46
-#: includes/class-fictbase.php:108
-#: public/class-public.php:154
+#: admin/views/tags.php:34
+#: includes/class-fictbase.php:114
+#: public/class-public.php:216
 #: public/views/chapter-single.php:65
 #: public/views/search-results.php:33
 #: public/views/stories-archive.php:35
 #: public/views/stories-archive.php:41
-#: public/views/story-single.php:51
+#: public/views/story-single.php:52
+#: public/views/tag-archive.php:31
 msgid "Stories"
 msgstr ""
 
-#: admin/class-admin.php:142
+#: admin/class-admin.php:144
 #: admin/views/analytics.php:29
 msgid "Analytics"
 msgstr ""
 
-#: admin/class-admin.php:143
+#: admin/class-admin.php:145
 #: admin/views/genres.php:10
-#: includes/class-fictbase.php:137
 msgid "Genres"
 msgstr ""
 
-#: admin/class-admin.php:144
+#: admin/class-admin.php:146
+#: admin/views/story-edit.php:174
+#: admin/views/tags.php:11
+msgid "Tags"
+msgstr ""
+
+#: admin/class-admin.php:147
 msgid "Settings"
 msgstr ""
 
-#: admin/class-admin.php:145
+#: admin/class-admin.php:148
 msgid "License"
 msgstr ""
 
-#: admin/class-admin.php:145
+#: admin/class-admin.php:148
 msgid "License ✦"
 msgstr ""
 
-#: admin/class-admin.php:146
+#: admin/class-admin.php:149
 msgid "Getting Started"
 msgstr ""
 
-#: admin/class-admin.php:157
-#: admin/class-admin.php:234
-#: admin/class-admin.php:241
-#: admin/class-admin.php:248
-#: admin/class-admin.php:255
-#: admin/class-admin.php:262
+#: admin/class-admin.php:160
+#: admin/class-admin.php:237
+#: admin/class-admin.php:251
+#: admin/class-admin.php:258
+#: admin/class-admin.php:265
+#: admin/class-admin.php:272
 msgid "You do not have permission to access this page."
 msgstr ""
 
-#: admin/class-admin.php:172
-#: admin/class-admin.php:184
-#: admin/class-admin.php:196
+#: admin/class-admin.php:175
+#: admin/class-admin.php:187
+#: admin/class-admin.php:199
 #: includes/class-api.php:86
 #: includes/class-api.php:96
 #: public/views/story-single.php:9
 msgid "Story not found."
 msgstr ""
 
-#: admin/class-admin.php:175
+#: admin/class-admin.php:178
 msgid "You do not have permission to edit this story."
 msgstr ""
 
-#: admin/class-admin.php:187
+#: admin/class-admin.php:190
 msgid "You do not have permission to view this story's chapters."
 msgstr ""
 
-#: admin/class-admin.php:199
+#: admin/class-admin.php:202
 msgid "You do not have permission to add chapters to this story."
 msgstr ""
 
-#: admin/class-admin.php:209
+#: admin/class-admin.php:212
 #: includes/class-api.php:120
 #: includes/class-api.php:137
 msgid "Chapter not found."
 msgstr ""
 
-#: admin/class-admin.php:214
+#: admin/class-admin.php:217
 msgid "You do not have permission to edit this chapter."
 msgstr ""
 
-#: admin/class-admin.php:273
-#: admin/class-admin.php:281
-#: admin/class-admin.php:370
-#: admin/class-admin.php:378
-#: admin/class-admin.php:451
-#: admin/class-admin.php:475
-#: admin/class-admin.php:565
-#: admin/class-admin.php:589
-#: admin/class-admin.php:612
-msgid "Permission denied."
-msgstr ""
-
-#. translators: %s: the amount the author keeps after fees, already formatted as money
-#: admin/class-admin.php:676
-#, php-format
-msgid "You receive %s"
-msgstr ""
-
-#: admin/class-admin.php:677
-msgid "Stripe processing"
-msgstr ""
-
-#: admin/class-admin.php:678
-msgid "always"
-msgstr ""
-
-#: admin/class-admin.php:679
-msgid "Stripe estimate at standard card rates. Your actual fee depends on the card and the country."
-msgstr ""
-
-#. translators: 1: minimum price, 2: maximum price
-#: admin/class-admin.php:681
-#, php-format
-msgid "Price must be between %1$s and %2$s."
-msgstr ""
-
+#: admin/class-admin.php:245
 #: admin/views/analytics.php:3
 #: admin/views/chapter-edit.php:3
 #: admin/views/chapters-list.php:3
@@ -188,7 +160,46 @@ msgstr ""
 #: admin/views/settings.php:3
 #: admin/views/stories-list.php:3
 #: admin/views/story-edit.php:3
+#: admin/views/tags.php:3
 msgid "Access denied."
+msgstr ""
+
+#: admin/class-admin.php:283
+#: admin/class-admin.php:291
+#: admin/class-admin.php:396
+#: admin/class-admin.php:404
+#: admin/class-admin.php:477
+#: admin/class-admin.php:501
+#: admin/class-admin.php:591
+#: admin/class-admin.php:615
+#: admin/class-admin.php:638
+#: admin/class-admin.php:659
+#: admin/class-admin.php:683
+msgid "Permission denied."
+msgstr ""
+
+#. translators: %s: the amount the author keeps after fees, already formatted as money
+#: admin/class-admin.php:747
+#, php-format
+msgid "You receive %s"
+msgstr ""
+
+#: admin/class-admin.php:748
+msgid "Stripe processing"
+msgstr ""
+
+#: admin/class-admin.php:749
+msgid "always"
+msgstr ""
+
+#: admin/class-admin.php:750
+msgid "Stripe estimate at standard card rates. Your actual fee depends on the card and the country."
+msgstr ""
+
+#. translators: 1: minimum price, 2: maximum price
+#: admin/class-admin.php:752
+#, php-format
+msgid "Price must be between %1$s and %2$s."
 msgstr ""
 
 #: admin/views/analytics.php:34
@@ -222,7 +233,7 @@ msgstr ""
 
 #: admin/views/analytics.php:67
 #: admin/views/stories-list.php:35
-#: includes/class-fictbase.php:109
+#: includes/class-fictbase.php:115
 msgid "Story"
 msgstr ""
 
@@ -233,12 +244,12 @@ msgstr ""
 #: admin/views/chapter-edit.php:12
 #: admin/views/chapter-edit.php:227
 #: admin/views/chapters-list.php:53
-#: includes/class-fictbase.php:124
+#: includes/class-fictbase.php:130
 msgid "Add Chapter"
 msgstr ""
 
 #: admin/views/chapter-edit.php:12
-#: includes/class-fictbase.php:125
+#: includes/class-fictbase.php:131
 msgid "Edit Chapter"
 msgstr ""
 
@@ -256,7 +267,7 @@ msgid "Please enter a chapter title."
 msgstr ""
 
 #: admin/views/chapter-edit.php:43
-#: admin/views/story-edit.php:71
+#: admin/views/story-edit.php:77
 msgid "Selling chapters is not enabled on this site, so the reading access was left as it was. Everything else you changed was saved."
 msgstr ""
 
@@ -305,7 +316,7 @@ msgstr ""
 #: admin/views/chapter-edit.php:119
 #: admin/views/chapters-list.php:85
 #: admin/views/stories-list.php:79
-#: admin/views/story-edit.php:45
+#: admin/views/story-edit.php:51
 msgid "Draft"
 msgstr ""
 
@@ -358,8 +369,8 @@ msgid "The story has no default chapter price, so a paid chapter needs one here 
 msgstr ""
 
 #: admin/views/chapter-edit.php:195
-#: admin/views/story-edit.php:275
-#: admin/views/story-edit.php:285
+#: admin/views/story-edit.php:316
+#: admin/views/story-edit.php:326
 msgid "none"
 msgstr ""
 
@@ -448,6 +459,7 @@ msgstr ""
 #: admin/views/chapters-list.php:100
 #: admin/views/genres.php:48
 #: admin/views/stories-list.php:102
+#: admin/views/tags.php:59
 msgid "Delete"
 msgstr ""
 
@@ -465,6 +477,8 @@ msgstr ""
 
 #: admin/views/genres.php:26
 #: admin/views/genres.php:75
+#: admin/views/tags.php:32
+#: admin/views/tags.php:86
 msgid "Name"
 msgstr ""
 
@@ -502,6 +516,7 @@ msgid "Save Genre"
 msgstr ""
 
 #: admin/views/genres.php:100
+#: admin/views/tags.php:102
 msgid "Cancel"
 msgstr ""
 
@@ -536,9 +551,11 @@ msgstr ""
 #. translators: %d: number of stories on this site
 #. translators: %d: number of matching stories
 #. translators: %d: total number of stories in the archive
+#. translators: %d: number of stories carrying this tag
 #: admin/views/getting-started.php:39
 #: public/views/search-results.php:92
 #: public/views/stories-archive.php:46
+#: public/views/tag-archive.php:44
 #, php-format
 msgid "%d story"
 msgid_plural "%d stories"
@@ -908,8 +925,8 @@ msgstr ""
 
 #: admin/views/stories-list.php:65
 #: admin/views/stories-list.php:100
-#: includes/class-fictbase.php:122
-#: public/views/story-single.php:138
+#: includes/class-fictbase.php:128
+#: public/views/story-single.php:163
 msgid "Chapters"
 msgstr ""
 
@@ -918,19 +935,19 @@ msgid "Created"
 msgstr ""
 
 #: admin/views/stories-list.php:80
-#: admin/views/story-edit.php:46
+#: admin/views/story-edit.php:52
 #: public/views/stories-archive.php:82
 msgid "Ongoing"
 msgstr ""
 
 #: admin/views/stories-list.php:81
-#: admin/views/story-edit.php:47
+#: admin/views/story-edit.php:53
 #: public/views/stories-archive.php:83
 msgid "Completed"
 msgstr ""
 
 #: admin/views/stories-list.php:82
-#: admin/views/story-edit.php:48
+#: admin/views/story-edit.php:54
 msgid "Hiatus"
 msgstr ""
 
@@ -943,216 +960,287 @@ msgid "Add New Story"
 msgstr ""
 
 #: admin/views/story-edit.php:6
-#: includes/class-fictbase.php:111
+#: includes/class-fictbase.php:117
 msgid "Edit Story"
 msgstr ""
 
-#: admin/views/story-edit.php:45
+#: admin/views/story-edit.php:51
 msgid "Only you can see it"
 msgstr ""
 
-#: admin/views/story-edit.php:46
+#: admin/views/story-edit.php:52
 msgid "Actively publishing chapters"
 msgstr ""
 
-#: admin/views/story-edit.php:47
+#: admin/views/story-edit.php:53
 msgid "Story is fully written"
 msgstr ""
 
-#: admin/views/story-edit.php:48
+#: admin/views/story-edit.php:54
 msgid "Temporarily paused"
 msgstr ""
 
-#: admin/views/story-edit.php:55
+#: admin/views/story-edit.php:61
 msgid "Manage Chapters →"
 msgstr ""
 
-#: admin/views/story-edit.php:56
+#: admin/views/story-edit.php:62
 msgid "Preview Story ↗"
 msgstr ""
 
-#: admin/views/story-edit.php:61
+#: admin/views/story-edit.php:67
 msgid "Story saved successfully!"
 msgstr ""
 
-#: admin/views/story-edit.php:66
+#: admin/views/story-edit.php:72
 msgid "Please enter a story title before saving."
 msgstr ""
 
-#: admin/views/story-edit.php:84
+#: admin/views/story-edit.php:90
 msgid "Story setup progress"
 msgstr ""
 
-#: admin/views/story-edit.php:97
+#: admin/views/story-edit.php:103
 msgid "📝 Story Details"
 msgstr ""
 
-#: admin/views/story-edit.php:101
+#: admin/views/story-edit.php:107
 msgid "Story Title"
 msgstr ""
 
-#: admin/views/story-edit.php:105
+#: admin/views/story-edit.php:111
 msgid "e.g. The Last Kingdom of Aethon…"
 msgstr ""
 
-#: admin/views/story-edit.php:108
+#: admin/views/story-edit.php:114
 msgid "Make it memorable. This is the first thing readers see — a strong title earns the click."
 msgstr ""
 
-#: admin/views/story-edit.php:113
+#: admin/views/story-edit.php:119
 msgid "Description / Blurb"
 msgstr ""
 
-#: admin/views/story-edit.php:115
+#: admin/views/story-edit.php:121
 msgid "Hook readers in 2–3 sentences. Think of the back-of-book blurb — hint at conflict, intrigue, or emotion without spoiling."
 msgstr ""
 
-#: admin/views/story-edit.php:133
+#: admin/views/story-edit.php:139
 msgid "🎭 Genre"
 msgstr ""
 
-#: admin/views/story-edit.php:134
+#: admin/views/story-edit.php:140
 msgid "Pick the genre that best fits your story. Readers use this to discover work they love."
 msgstr ""
 
-#: admin/views/story-edit.php:154
-msgid "📡 Publication Status"
+#: admin/views/story-edit.php:160
+msgid "🏷️ Tags"
 msgstr ""
 
-#: admin/views/story-edit.php:155
-msgid "Let readers know where you are in the writing journey."
+#. translators: %d: the maximum number of tags allowed on one story
+#: admin/views/story-edit.php:163
+#, php-format
+msgid "Separate with commas. Each tag gets its own page that readers and search engines can find, so use the words someone would actually search for. Up to %d."
 msgstr ""
 
 #: admin/views/story-edit.php:177
+msgid "enemies to lovers, slow burn, found family"
+msgstr ""
+
+#: admin/views/story-edit.php:182
+msgid "Already used:"
+msgstr ""
+
+#: admin/views/story-edit.php:195
+msgid "📡 Publication Status"
+msgstr ""
+
+#: admin/views/story-edit.php:196
+msgid "Let readers know where you are in the writing journey."
+msgstr ""
+
+#: admin/views/story-edit.php:218
 msgid "⚠️ Rating &amp; Content Warnings"
 msgstr ""
 
-#: admin/views/story-edit.php:178
+#: admin/views/story-edit.php:219
 msgid "Tell readers what they are walking into. This labels the story on its page and in search — it does not hide anything from anyone."
 msgstr ""
 
-#: admin/views/story-edit.php:190
+#: admin/views/story-edit.php:231
 msgid "Content Rating"
 msgstr ""
 
-#: admin/views/story-edit.php:210
+#: admin/views/story-edit.php:251
 msgid "Content Warnings"
 msgstr ""
 
-#: admin/views/story-edit.php:211
+#: admin/views/story-edit.php:252
 msgid "Optional. Tick anything that appears in this story. Readers see these above the blurb and before chapter one."
 msgstr ""
 
-#: admin/views/story-edit.php:225
+#: admin/views/story-edit.php:266
 msgid "Anything else"
 msgstr ""
 
-#: admin/views/story-edit.php:229
+#: admin/views/story-edit.php:270
 msgid "Separate with commas"
 msgstr ""
 
-#: admin/views/story-edit.php:236
+#: admin/views/story-edit.php:277
 msgid "🔒 Who Can Read It"
 msgstr ""
 
-#: admin/views/story-edit.php:237
+#: admin/views/story-edit.php:278
 msgid "This sets the default for every chapter. Any single chapter can override it, which is how you leave the first few free inside a locked story."
 msgstr ""
 
-#: admin/views/story-edit.php:272
+#: admin/views/story-edit.php:313
 msgid "Whole-story bundle"
 msgstr ""
 
-#: admin/views/story-edit.php:273
+#: admin/views/story-edit.php:314
 msgid "One payment unlocks every paid chapter, including ones you have not written yet. Leave empty to sell chapters individually only."
 msgstr ""
 
-#: admin/views/story-edit.php:282
+#: admin/views/story-edit.php:323
 msgid "Default price per chapter"
 msgstr ""
 
-#: admin/views/story-edit.php:283
+#: admin/views/story-edit.php:324
 msgid "Every paid chapter in this story costs this, unless the chapter sets its own. This is how you avoid typing a price three hundred times."
 msgstr ""
 
-#: admin/views/story-edit.php:299
+#: admin/views/story-edit.php:340
 msgid "Create Story"
 msgstr ""
 
-#: admin/views/story-edit.php:299
+#: admin/views/story-edit.php:340
 msgid "Save Changes"
 msgstr ""
 
-#: admin/views/story-edit.php:302
+#: admin/views/story-edit.php:343
 msgid "← Back to Stories"
 msgstr ""
 
-#: admin/views/story-edit.php:306
+#: admin/views/story-edit.php:347
 msgid "Manage Chapters"
 msgstr ""
 
-#: admin/views/story-edit.php:310
+#: admin/views/story-edit.php:351
 msgid "Preview"
 msgstr ""
 
-#: admin/views/story-edit.php:322
+#: admin/views/story-edit.php:363
 msgid "🖼️ Cover Image"
 msgstr ""
 
-#: admin/views/story-edit.php:329
+#: admin/views/story-edit.php:370
 msgid "No cover yet"
 msgstr ""
 
-#: admin/views/story-edit.php:330
+#: admin/views/story-edit.php:371
 msgid "Recommended: 400 × 600 px"
 msgstr ""
 
-#: admin/views/story-edit.php:340
+#: admin/views/story-edit.php:381
 msgid "Choose from Media"
 msgstr ""
 
-#: admin/views/story-edit.php:344
+#: admin/views/story-edit.php:385
 msgid "Recommended size: 400 × 600 px (2:3 portrait ratio)"
 msgstr ""
 
-#: admin/views/story-edit.php:345
+#: admin/views/story-edit.php:386
 msgid "A square or landscape image will be cropped to fit the portrait box. For best results use any size at 2:3 ratio — e.g. 400×600, 600×900, or 800×1200 px."
 msgstr ""
 
-#: admin/views/story-edit.php:351
+#: admin/views/story-edit.php:392
 msgid "💡 Writing Tips"
 msgstr ""
 
-#: admin/views/story-edit.php:355
+#: admin/views/story-edit.php:396
 msgid "Title first, genre second"
 msgstr ""
 
-#: admin/views/story-edit.php:356
+#: admin/views/story-edit.php:397
 msgid "Write the title that excites you, then pick the genre that fits — not the other way around."
 msgstr ""
 
-#: admin/views/story-edit.php:362
+#: admin/views/story-edit.php:403
 msgid "The blurb is a hook, not a summary"
 msgstr ""
 
-#: admin/views/story-edit.php:363
+#: admin/views/story-edit.php:404
 msgid "End your description on a question or tension. Give readers a reason to click Chapter 1."
 msgstr ""
 
-#: admin/views/story-edit.php:369
+#: admin/views/story-edit.php:410
 msgid "Start as \"Ongoing\""
 msgstr ""
 
-#: admin/views/story-edit.php:370
+#: admin/views/story-edit.php:411
 msgid "Readers follow ongoing stories more than completed ones — they want the journey, not just the destination."
 msgstr ""
 
-#: admin/views/story-edit.php:376
+#: admin/views/story-edit.php:417
 msgid "Publish on a schedule"
 msgstr ""
 
-#: admin/views/story-edit.php:377
+#: admin/views/story-edit.php:418
 msgid "Even one chapter a week builds a loyal audience. Use Pro drip scheduling to automate releases."
+msgstr ""
+
+#: admin/views/tags.php:15
+msgid "Tag saved."
+msgstr ""
+
+#: admin/views/tags.php:17
+msgid "Tag deleted."
+msgstr ""
+
+#: admin/views/tags.php:19
+msgid "A tag needs a name."
+msgstr ""
+
+#: admin/views/tags.php:23
+msgid "Tags are added from the story editor — you do not have to create them here first. This screen is for renaming a tag everywhere it is used, or removing one you no longer want."
+msgstr ""
+
+#: admin/views/tags.php:33
+msgid "Archive"
+msgstr ""
+
+#: admin/views/tags.php:51
+msgid "Rename"
+msgstr ""
+
+#: admin/views/tags.php:54
+msgid "Delete this tag? It will be removed from every story using it."
+msgstr ""
+
+#: admin/views/tags.php:67
+msgid "No tags yet. Add some to a story and they will appear here."
+msgstr ""
+
+#: admin/views/tags.php:77
+#: admin/views/tags.php:123
+msgid "Add Tag"
+msgstr ""
+
+#: admin/views/tags.php:90
+msgid "e.g. Slow Burn"
+msgstr ""
+
+#: admin/views/tags.php:94
+msgid "Renaming changes the label everywhere. The web address of the tag page does not change, so nothing that already links to it breaks."
+msgstr ""
+
+#: admin/views/tags.php:99
+msgid "Save Tag"
+msgstr ""
+
+#: admin/views/tags.php:116
+msgid "Rename Tag"
 msgstr ""
 
 #: includes/class-access.php:105
@@ -1171,7 +1259,7 @@ msgstr ""
 msgid "Public — anyone can read it"
 msgstr ""
 
-#: includes/class-activator.php:348
+#: includes/class-activator.php:369
 msgid "Fiction Author"
 msgstr ""
 
@@ -1218,16 +1306,12 @@ msgstr ""
 msgid "This story is not published."
 msgstr ""
 
-#: includes/class-fictbase.php:110
+#: includes/class-fictbase.php:116
 msgid "Add Story"
 msgstr ""
 
-#: includes/class-fictbase.php:123
+#: includes/class-fictbase.php:129
 msgid "Chapter"
-msgstr ""
-
-#: includes/class-fictbase.php:144
-msgid "Story Tags"
 msgstr ""
 
 #: includes/class-genre.php:30
@@ -1318,23 +1402,23 @@ msgstr ""
 msgid "Body horror"
 msgstr ""
 
-#: includes/class-sitemap.php:96
+#: includes/class-sitemap.php:107
 msgid "FICTBASE Sitemap:"
 msgstr ""
 
-#: includes/class-sitemap.php:98
+#: includes/class-sitemap.php:109
 msgid "Submit this URL to Google Search Console to get your stories and chapters indexed."
 msgstr ""
 
-#: includes/class-sitemap.php:101
+#: includes/class-sitemap.php:112
 msgid "FICTBASE Feed:"
 msgstr ""
 
-#: includes/class-sitemap.php:103
+#: includes/class-sitemap.php:114
 msgid "Your latest chapters as RSS. Each story also has its own feed at /story/{slug}/feed/."
 msgstr ""
 
-#: includes/class-story.php:196
+#: includes/class-story.php:223
 msgid "Failed to save story. Please try again."
 msgstr ""
 
@@ -1363,11 +1447,26 @@ msgstr ""
 msgid "Search stories"
 msgstr ""
 
+#. translators: %s: the tag name
+#: public/class-public.php:168
+#, php-format
+msgid "Stories tagged “%s”"
+msgstr ""
+
+#. translators: 1: number of stories, 2: the tag name
+#: public/class-public.php:177
+#, php-format
+msgid "%1$d story tagged “%2$s”."
+msgid_plural "%1$d stories tagged “%2$s”."
+msgstr[0] ""
+msgstr[1] ""
+
 #: public/views/bookmarks-page.php:13
 #: public/views/chapter-single.php:64
 #: public/views/search-results.php:32
 #: public/views/stories-archive.php:34
-#: public/views/story-single.php:50
+#: public/views/story-single.php:51
+#: public/views/tag-archive.php:30
 msgid "Home"
 msgstr ""
 
@@ -1673,7 +1772,8 @@ msgstr ""
 #: public/views/search-results.php:141
 #: public/views/stories-archive.php:132
 #: public/views/story-archive.php:38
-#: public/views/story-single.php:85
+#: public/views/story-single.php:86
+#: public/views/tag-archive.php:88
 #, php-format
 msgid "%d chapter"
 msgid_plural "%d chapters"
@@ -1712,18 +1812,21 @@ msgstr ""
 
 #: public/views/search-results.php:187
 #: public/views/stories-archive.php:151
+#: public/views/tag-archive.php:105
 msgid "Previous"
 msgstr ""
 
 #. translators: 1: current page number, 2: total page count
 #: public/views/search-results.php:194
 #: public/views/stories-archive.php:158
+#: public/views/tag-archive.php:112
 #, php-format
 msgid "Page %1$d of %2$d"
 msgstr ""
 
 #: public/views/search-results.php:201
 #: public/views/stories-archive.php:164
+#: public/views/tag-archive.php:119
 msgid "Next"
 msgstr ""
 
@@ -1741,6 +1844,7 @@ msgstr ""
 
 #: public/views/stories-archive.php:138
 #: public/views/story-archive.php:43
+#: public/views/tag-archive.php:93
 msgid "Read Now"
 msgstr ""
 
@@ -1749,10 +1853,12 @@ msgid "Stories pagination"
 msgstr ""
 
 #: public/views/stories-archive.php:150
+#: public/views/tag-archive.php:104
 msgid "Previous page"
 msgstr ""
 
 #: public/views/stories-archive.php:163
+#: public/views/tag-archive.php:118
 msgid "Next page"
 msgstr ""
 
@@ -1761,57 +1867,73 @@ msgid "No stories yet. Check back soon!"
 msgstr ""
 
 #. translators: %d: estimated total read time in minutes
-#: public/views/story-single.php:90
+#: public/views/story-single.php:91
 #, php-format
 msgid "%d min total read"
 msgstr ""
 
 #. translators: %d: chapter number to continue reading from
-#: public/views/story-single.php:112
+#: public/views/story-single.php:137
 #, php-format
 msgid "Continue — Ch.%d"
 msgstr ""
 
-#: public/views/story-single.php:118
+#: public/views/story-single.php:143
 msgid "Start from beginning"
 msgstr ""
 
-#: public/views/story-single.php:123
+#: public/views/story-single.php:148
 msgid "Start Reading"
 msgstr ""
 
-#: public/views/story-single.php:145
+#: public/views/story-single.php:170
 msgid "Follow this story in any RSS reader"
 msgstr ""
 
-#: public/views/story-single.php:146
+#: public/views/story-single.php:171
 msgid "RSS"
 msgstr ""
 
-#: public/views/story-single.php:158
+#: public/views/story-single.php:183
 msgid "You're subscribed! We'll email you when new chapters drop."
 msgstr ""
 
-#: public/views/story-single.php:160
+#: public/views/story-single.php:185
 msgid "You've been unsubscribed."
 msgstr ""
 
-#: public/views/story-single.php:162
+#: public/views/story-single.php:187
 msgid "Get notified when new chapters drop"
 msgstr ""
 
-#: public/views/story-single.php:163
+#: public/views/story-single.php:188
 msgid "No spam. One email per chapter. Unsubscribe any time."
 msgstr ""
 
-#: public/views/story-single.php:165
+#: public/views/story-single.php:190
 msgid "Invalid email address. Please try again."
 msgstr ""
 
-#: public/views/story-single.php:172
+#: public/views/story-single.php:197
 msgid "your@email.com"
 msgstr ""
 
-#: public/views/story-single.php:173
+#: public/views/story-single.php:198
 msgid "Follow"
+msgstr ""
+
+#: public/views/tag-archive.php:38
+msgid "Tag"
+msgstr ""
+
+#: public/views/tag-archive.php:53
+msgid "Nothing is published under this tag yet."
+msgstr ""
+
+#: public/views/tag-archive.php:101
+msgid "Tag pagination"
+msgstr ""
+
+#: public/views/tag-archive.php:129
+msgid "Browse other tags"
 msgstr ""

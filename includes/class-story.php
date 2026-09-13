@@ -13,6 +13,12 @@ class Fictbase_Story {
 		return $wpdb->prefix . 'fictbase_chapters';
 	}
 
+	/** The story/tag join table. Prefix only -- never built from input. */
+	private static function story_tags_table() {
+		global $wpdb;
+		return $wpdb->prefix . 'fictbase_story_tags';
+	}
+
 	/**
 	 * Return all stories (with chapter_count). Supports status, genre, limit,
 	 * offset filters.
@@ -29,6 +35,7 @@ class Fictbase_Story {
 			'status'   => '',
 			'statuses' => [],
 			'genre'    => '',
+			'tag_id'   => 0,
 			'limit'    => 100,
 			'offset'   => 0,
 		] );
@@ -37,6 +44,16 @@ class Fictbase_Story {
 		$ct     = self::chapters_table();
 		$where  = [];
 		$params = [];
+		$join   = '';
+
+		// Tag is a filter on the story list like genre and status are, so it
+		// lives here rather than in a second copy of this SELECT inside
+		// Fictbase_Tag. One place builds a story listing.
+		if ( ! empty( $args['tag_id'] ) ) {
+			$join     = 'INNER JOIN ' . self::story_tags_table() . ' jt ON jt.story_id = s.id';
+			$where[]  = 'jt.tag_id = %d';
+			$params[] = absint( $args['tag_id'] );
+		}
 
 		if ( ! empty( $args['status'] ) ) {
 			$where[]  = 's.story_status = %s';
@@ -60,7 +77,7 @@ class Fictbase_Story {
 			"SELECT s.*,
 			 ( SELECT COUNT(*) FROM {$ct} c WHERE c.story_id = s.id ) AS chapter_count,
 			 ( SELECT COUNT(*) FROM {$ct} c WHERE c.story_id = s.id AND c.chapter_status = 'published' ) AS published_chapter_count
-			 FROM {$t} s {$where_sql} ORDER BY s.created_at DESC LIMIT %d OFFSET %d",
+			 FROM {$t} s {$join} {$where_sql} ORDER BY s.created_at DESC LIMIT %d OFFSET %d",
 			...$params
 		) ) ?: [];
 	}
@@ -68,22 +85,32 @@ class Fictbase_Story {
 	/** Count stories matching optional status/genre filters (for pagination). */
 	public static function get_count( $args = [] ) {
 		global $wpdb;
-		$args  = wp_parse_args( $args, [ 'status' => '', 'statuses' => [], 'genre' => '' ] );
+		$args  = wp_parse_args( $args, [ 'status' => '', 'statuses' => [], 'genre' => '', 'tag_id' => 0 ] );
 		$t     = self::table();
 		$where = [];
 		$params = [];
+		$join   = '';
+
+		// Aliased s, unlike the rest of this method's history, because the tag
+		// filter joins another table and an unqualified story_status would be
+		// ambiguous the moment it does.
+		if ( ! empty( $args['tag_id'] ) ) {
+			$join     = 'INNER JOIN ' . self::story_tags_table() . ' jt ON jt.story_id = s.id';
+			$where[]  = 'jt.tag_id = %d';
+			$params[] = absint( $args['tag_id'] );
+		}
 
 		if ( ! empty( $args['status'] ) ) {
-			$where[]  = 'story_status = %s';
+			$where[]  = 's.story_status = %s';
 			$params[] = sanitize_text_field( $args['status'] );
 		} elseif ( ! empty( $args['statuses'] ) ) {
 			// Must mirror get_all, or the pager counts rows the list never shows.
 			$list    = array_map( 'sanitize_text_field', (array) $args['statuses'] );
-			$where[] = 'story_status IN ( ' . implode( ', ', array_fill( 0, count( $list ), '%s' ) ) . ' )';
+			$where[] = 's.story_status IN ( ' . implode( ', ', array_fill( 0, count( $list ), '%s' ) ) . ' )';
 			$params  = array_merge( $params, $list );
 		}
 		if ( ! empty( $args['genre'] ) ) {
-			$where[]  = 'genre = %s';
+			$where[]  = 's.genre = %s';
 			$params[] = sanitize_text_field( $args['genre'] );
 		}
 
@@ -91,10 +118,10 @@ class Fictbase_Story {
 
 		if ( $params ) {
 			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-			return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$t} {$where_sql}", ...$params ) );
+			return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$t} s {$join} {$where_sql}", ...$params ) );
 		}
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$t}" );
+		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$t} s" );
 	}
 
 	/** Return distinct non-empty genre values for filter UI. */
@@ -310,6 +337,12 @@ class Fictbase_Story {
 		}
 
 		$wpdb->delete( self::chapters_table(), [ 'story_id' => $id ], [ '%d' ] );
+
+		// Tag attachments, before the story row goes. There is no foreign key
+		// to cascade -- dbDelta cannot create one -- so an orphaned join row
+		// would survive here forever and keep inflating the tag's story count.
+		Fictbase_Tag::detach_all_for_story( $id );
+
 		return $wpdb->delete( self::table(), [ 'id' => $id ], [ '%d' ] );
 	}
 

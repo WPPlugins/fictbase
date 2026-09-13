@@ -23,6 +23,12 @@ $cur_access = $is_new
 	: Fictbase_Access::sanitize_level( $story->access_level ?? '' );
 $is_pro     = Fictbase_License::is_pro_active();
 
+$cur_tags = $is_new ? '' : Fictbase_Tag::to_input( (int) $story->id );
+// Only tags something already uses, most-used first. The point of the list is
+// to get a writer to reuse "enemies to lovers" rather than type a fifth
+// spelling of it, and a tag nobody uses does not help with that.
+$all_tags = Fictbase_Tag::get_all( [ 'in_use_only' => true ] );
+
 $cur_rating = $is_new
 	? Fictbase_Ratings::default_rating()
 	: Fictbase_Ratings::story_rating( $story );
@@ -147,6 +153,41 @@ $statuses = [
 					</div>
 					<?php endforeach; ?>
 				</div>
+			</div>
+
+			<!-- Tags -->
+			<div class="fb-card">
+				<p class="fb-card-title"><?php echo esc_html__( '🏷️ Tags', 'fictbase' ); ?></p>
+				<p class="fb-hint" style="margin:-8px 0 16px"><?php
+					/* translators: %d: the maximum number of tags allowed on one story */
+					printf( esc_html__( 'Separate with commas. Each tag gets its own page that readers and search engines can find, so use the words someone would actually search for. Up to %d.', 'fictbase' ), absint( Fictbase_Tag::MAX_PER_STORY ) );
+				?></p>
+
+				<?php
+				// Same marker rule as the ratings card below: an empty field
+				// has to mean "remove every tag", so the save handler needs to
+				// know the form carried the field at all.
+				?>
+				<input type="hidden" name="fb_tags_present" value="1">
+
+				<div class="fb-field">
+					<label class="fb-label" for="fb-tags"><?php echo esc_html__( 'Tags', 'fictbase' ); ?></label>
+					<input type="text" id="fb-tags" name="tags" class="fb-input"
+						value="<?php echo esc_attr( $cur_tags ); ?>"
+						placeholder="<?php echo esc_attr__( 'enemies to lovers, slow burn, found family', 'fictbase' ); ?>">
+				</div>
+
+				<?php if ( $all_tags ) : ?>
+				<div class="fb-tag-suggest">
+					<span class="fb-tag-suggest__label"><?php echo esc_html__( 'Already used:', 'fictbase' ); ?></span>
+					<?php foreach ( array_slice( $all_tags, 0, 24 ) as $fb_t ) : ?>
+					<button type="button" class="fb-tag-chip" data-fb-tag="<?php echo esc_attr( $fb_t->name ); ?>">
+						<?php echo esc_html( $fb_t->name ); ?>
+						<span class="fb-tag-chip__count"><?php echo absint( $fb_t->story_count ); ?></span>
+					</button>
+					<?php endforeach; ?>
+				</div>
+				<?php endif; ?>
 			</div>
 
 			<!-- Status -->
@@ -384,4 +425,37 @@ $statuses = [
 	</div><!-- /layout -->
 </div><!-- /wrap -->
 </form>
+
+<script>
+// Clicking a chip adds that tag to the field, or removes it if it is already
+// there. Compared on the sanitised name, so "Slow Burn" does not get added a
+// second time next to "slow burn".
+( function () {
+	var input = document.getElementById( 'fb-tags' );
+	if ( ! input ) { return; }
+
+	function norm( s ) { return s.trim().toLowerCase().replace( /\s+/g, ' ' ); }
+	function list() {
+		return input.value.split( ',' ).map( function ( s ) { return s.trim(); } )
+			.filter( function ( s ) { return s !== ''; } );
+	}
+
+	document.querySelectorAll( '.fb-tag-chip' ).forEach( function ( chip ) {
+		chip.addEventListener( 'click', function () {
+			var name  = chip.getAttribute( 'data-fb-tag' );
+			var items = list();
+			var at    = items.findIndex( function ( s ) { return norm( s ) === norm( name ); } );
+			if ( at === -1 ) { items.push( name ); } else { items.splice( at, 1 ); }
+			input.value = items.join( ', ' );
+			chip.classList.toggle( 'is-on', at === -1 );
+			input.focus();
+		} );
+
+		// Reflect what is already in the field on load.
+		if ( list().some( function ( s ) { return norm( s ) === norm( chip.getAttribute( 'data-fb-tag' ) ); } ) ) {
+			chip.classList.add( 'is-on' );
+		}
+	} );
+} )();
+</script>
 </div>

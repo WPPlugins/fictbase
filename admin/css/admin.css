@@ -144,3 +144,11 @@
 .fb-stat-card  { background:#fff; border:1px solid #e4e4e7; border-radius:8px; padding:20px 24px; min-width:160px; }
 .fb-stat-card__value { font-size:2rem; font-weight:700; color:#18181b; }
 .fb-stat-card__label { font-size:0.85rem; color:#71717a; margin-top:4px; }
+
+/* Tags (2.7.0) — the suggestion chips under the tag field in the story editor */
+.fb-tag-suggest { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:10px; }
+.fb-tag-suggest__label { font-size:11px; font-weight:600; color:#71717a; text-transform:uppercase; letter-spacing:.04em; margin-right:2px; }
+.fb-tag-chip { display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border:1.5px solid #e4e4e7; border-radius:999px; background:#fff; color:#52525b; font-size:12px; font-weight:500; line-height:1.4; cursor:pointer; transition:all .15s; }
+.fb-tag-chip:hover { border-color:#4f46e5; background:#f5f3ff; color:#4f46e5; }
+.fb-tag-chip.is-on { border-color:#4f46e5; background:#4f46e5; color:#fff; }
+.fb-tag-chip__count { font-size:10px; font-weight:700; opacity:.65; }

@@ -127,6 +127,68 @@ class Fictbase_Public {
 			exit;
 		}
 
+		// Tag archive virtual page — /stories/tag/{slug}/
+		if ( get_query_var( 'fictbase_tag' ) ) {
+			$tag = Fictbase_Tag::get_by_slug( sanitize_title( get_query_var( 'fictbase_tag' ) ) );
+
+			// An unknown tag is a 404, not an empty archive. A soft 404 is a
+			// page a crawler indexes and a reader has to read to find out is
+			// empty.
+			if ( ! $tag ) {
+				global $wp_query;
+				$wp_query->set_404();
+				status_header( 404 );
+				return;
+			}
+
+			$per_page = 12;
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$paged = max( 1, absint( $_GET['paged'] ?? 1 ) );
+			$total = Fictbase_Tag::count_stories_for_tag( (int) $tag->id );
+			$pages = (int) ceil( $total / $per_page );
+
+			// Page 4 of a two-page archive is a 404, the same as core gives
+			// for an over-run archive. Page 1 of a tag whose only stories are
+			// drafts is not: the tag exists, and the empty state says so.
+			if ( $paged > 1 && $paged > $pages ) {
+				global $wp_query;
+				$wp_query->set_404();
+				status_header( 404 );
+				return;
+			}
+
+			$this->enqueue_assets_once();
+			$stories = Fictbase_Tag::stories_for_tag( (int) $tag->id, [
+				'limit'  => $per_page,
+				'offset' => ( $paged - 1 ) * $per_page,
+			] );
+			$theme_class = $this->get_theme_class();
+
+			/* translators: %s: the tag name */
+			$this->prepare_virtual_page( sprintf( __( 'Stories tagged “%s”', 'fictbase' ), $tag->name ) );
+
+			// Deliberately not noindex, unlike the search page above. A tag
+			// archive is a finite, stable, editorially-chosen list -- there
+			// are as many of them as the author made, not one per string a
+			// visitor typed -- and being found for "enemies to lovers" is
+			// most of the point of having tags at all.
+			$this->add_meta_description( sprintf(
+				/* translators: 1: number of stories, 2: the tag name */
+				_n(
+					'%1$d story tagged “%2$s”.',
+					'%1$d stories tagged “%2$s”.',
+					absint( $total ),
+					'fictbase'
+				),
+				absint( $total ),
+				$tag->name
+			) );
+			get_header();
+			include FICTBASE_PLUGIN_DIR . 'public/views/tag-archive.php';
+			get_footer();
+			exit;
+		}
+
 		// Stories listing virtual page
 		if ( get_query_var( 'fictbase_stories' ) ) {
 			$this->enqueue_assets_once();
@@ -277,6 +339,33 @@ class Fictbase_Public {
 				return $parts;
 			} );
 		}
+	}
+
+	/**
+	 * Emit a meta description for a virtual page.
+	 *
+	 * Virtual pages are not posts, so an SEO plugin has nothing to read a
+	 * description off and leaves them bare. This fills that in -- but only
+	 * when no SEO plugin is running, because if one is it owns the tag and a
+	 * second copy is at best ignored and at worst the one that gets used.
+	 */
+	private function add_meta_description( string $text ): void {
+		if ( '' === $text ) {
+			return;
+		}
+
+		if ( defined( 'WPSEO_VERSION' )        // Yoast
+			|| defined( 'RANK_MATH_VERSION' )  // Rank Math
+			|| defined( 'AIOSEO_VERSION' )     // All in One SEO
+			|| defined( 'SEOPRESS_VERSION' )   // SEOPress
+			|| defined( 'THE_SEO_FRAMEWORK_VERSION' ) ) {
+			return;
+		}
+
+		add_action( 'wp_head', function() use ( $text ) {
+			echo '<meta name="description" content="'
+				. esc_attr( wp_strip_all_tags( $text ) ) . '">' . "\n";
+		}, 1 );
 	}
 
 	// -------------------------------------------------------------------------

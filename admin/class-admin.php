@@ -15,6 +15,8 @@ class Fictbase_Admin {
 		add_action( 'admin_post_fictbase_save_license',  [ $this, 'save_license' ] );
 		add_action( 'admin_post_fictbase_save_genre',    [ $this, 'save_genre' ] );
 		add_action( 'admin_post_fictbase_delete_genre',  [ $this, 'delete_genre' ] );
+		add_action( 'admin_post_fictbase_save_tag',      [ $this, 'save_tag' ] );
+		add_action( 'admin_post_fictbase_delete_tag',    [ $this, 'delete_tag' ] );
 		add_action( 'admin_post_fictbase_unpublish_chapter', [ $this, 'unpublish_chapter' ] );
 	}
 
@@ -141,6 +143,7 @@ class Fictbase_Admin {
 		add_submenu_page( 'fictbase', __( 'Stories',         'fictbase' ), __( 'Stories',         'fictbase' ), 'edit_posts',     'fictbase',                 [ $this, 'page_stories'         ] );
 		add_submenu_page( 'fictbase', __( 'Analytics',       'fictbase' ), __( 'Analytics',       'fictbase' ), 'manage_options', 'fictbase-analytics',       [ $this, 'page_analytics'       ] );
 		add_submenu_page( 'fictbase', __( 'Genres',          'fictbase' ), __( 'Genres',          'fictbase' ), 'manage_options', 'fictbase-genres',          [ $this, 'page_genres'          ] );
+		add_submenu_page( 'fictbase', __( 'Tags',            'fictbase' ), __( 'Tags',            'fictbase' ), 'manage_options', 'fictbase-tags',            [ $this, 'page_tags'            ] );
 		add_submenu_page( 'fictbase', __( 'Settings',        'fictbase' ), __( 'Settings',        'fictbase' ), 'manage_options', 'fictbase-settings',        [ $this, 'page_settings'        ] );
 		add_submenu_page( 'fictbase', __( 'License',         'fictbase' ), __( 'License ✦',       'fictbase' ), 'manage_options', 'fictbase-license',         [ $this, 'page_license'         ] );
 		add_submenu_page( 'fictbase', __( 'Getting Started', 'fictbase' ), __( 'Getting Started', 'fictbase' ), 'manage_options', 'fictbase-getting-started', [ $this, 'page_getting_started' ] );
@@ -236,6 +239,13 @@ class Fictbase_Admin {
 		include FICTBASE_PLUGIN_DIR . 'admin/views/genres.php';
 	}
 
+
+	public function page_tags() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Access denied.', 'fictbase' ) );
+		}
+		include FICTBASE_PLUGIN_DIR . 'admin/views/tags.php';
+	}
 	public function page_analytics() {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'You do not have permission to access this page.', 'fictbase' ) );
@@ -329,6 +339,17 @@ class Fictbase_Admin {
 			$data['content_warnings'] = Fictbase_Ratings::sanitize_warnings( $warnings );
 		}
 
+		// Tags, read behind their own marker for the same reason as the
+		// ratings above: an empty field has to mean "remove them all", so the
+		// only way to tell that apart from "this caller does not know about
+		// tags" is a hidden input the form always sends. The importer and the
+		// REST API reach Fictbase_Story::update() without one, and must not
+		// strip a story's tags as a side effect of touching its title.
+		$tag_names = null;
+		if ( isset( $_POST['fb_tags_present'] ) ) {
+			$tag_names = Fictbase_Tag::parse_input( $_POST['tags'] ?? '' );
+		}
+
 		// Prices follow the same rule, for the same reason.
 		foreach ( [ 'price_cents', 'chapter_price_cents' ] as $field ) {
 			list( $present, $cents ) = $this->price_from_post( $field );
@@ -355,6 +376,11 @@ class Fictbase_Admin {
 				wp_safe_redirect( add_query_arg( 'fb_error', 'save_failed', admin_url( 'admin.php?page=fictbase&action=new' ) ) );
 				exit;
 			}
+		}
+
+		// After the row exists, because a new story has no id until it does.
+		if ( null !== $tag_names ) {
+			Fictbase_Tag::set_for_story( $story_id, $tag_names );
 		}
 
 		$args = [ 'fb_saved' => '1' ];
@@ -617,6 +643,51 @@ class Fictbase_Admin {
 			Fictbase_Genre::delete( $id );
 		}
 		wp_safe_redirect( add_query_arg( 'fb_deleted', '1', admin_url( 'admin.php?page=fictbase-genres' ) ) );
+		exit;
+	}
+
+	/**
+	 * Rename an existing tag, or add a new one by hand.
+	 *
+	 * There is no slug field. The slug is a tag's identity -- it is the URL of
+	 * its archive and it is what stops "Slow Burn" and "slow burn" becoming two
+	 * tags -- so it is set once, from the name, and never edited. Letting an
+	 * admin change it would silently 404 an indexed page.
+	 */
+	public function save_tag() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Permission denied.', 'fictbase' ) );
+		}
+		check_admin_referer( 'fictbase_tag_nonce' );
+
+		$id   = isset( $_POST['tag_id'] ) ? absint( $_POST['tag_id'] ) : 0;
+		$name = sanitize_text_field( wp_unslash( $_POST['name'] ?? '' ) );
+
+		if ( '' === Fictbase_Tag::sanitize_name( $name ) ) {
+			wp_safe_redirect( add_query_arg( 'fb_error', 'name_required', admin_url( 'admin.php?page=fictbase-tags' ) ) );
+			exit;
+		}
+
+		if ( $id ) {
+			Fictbase_Tag::rename( $id, $name );
+		} else {
+			Fictbase_Tag::find_or_create( $name );
+		}
+
+		wp_safe_redirect( add_query_arg( 'fb_saved', '1', admin_url( 'admin.php?page=fictbase-tags' ) ) );
+		exit;
+	}
+
+	public function delete_tag() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Permission denied.', 'fictbase' ) );
+		}
+		check_admin_referer( 'fictbase_delete_tag' );
+		$id = absint( $_POST['tag_id'] ?? 0 );
+		if ( $id ) {
+			Fictbase_Tag::delete( $id );
+		}
+		wp_safe_redirect( add_query_arg( 'fb_deleted', '1', admin_url( 'admin.php?page=fictbase-tags' ) ) );
 		exit;
 	}
 

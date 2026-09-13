@@ -76,6 +76,17 @@ class Fictbase_Sitemap {
 			echo '</url>' . "\n";
 		}
 
+		// Tag archives, but only tags that have at least one public story on
+		// them: get_all( in_use_only ) counts by public_statuses(), the same
+		// list the two queries above filter on, so a tag whose only story is
+		// a draft is left out rather than listed as a page that renders empty.
+		foreach ( Fictbase_Tag::get_all( [ 'in_use_only' => true ] ) as $t ) {
+			echo '<url>';
+			echo '<loc>' . esc_url( Fictbase_Tag::url( $t->slug ) ) . '</loc>';
+			echo '<changefreq>weekly</changefreq>';
+			echo '</url>' . "\n";
+		}
+
 		echo '</urlset>';
 		exit;
 	}
