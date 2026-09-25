@@ -112,11 +112,16 @@
 			.replace(/"/g, '&quot;');
 	}
 
+	// Set when the reader removes the bookmark by hand. Without it the 30s
+	// scroll autosave — or the pagehide beacon — would put back what they just
+	// deleted, and the button would look broken for the second time.
+	var bmDismissed = false;
+
 	// Save to localStorage + (if logged in) also DB
 	// useBeacon=true only for pagehide — passes nonce as query param since
 	// sendBeacon cannot send custom headers (X-WP-Nonce would be dropped)
 	function saveBookmark(scrollPct, useBeacon) {
-		if (!chMeta) { return; }
+		if (!chMeta || bmDismissed) { return; }
 
 		lsSet(chMeta.storyId, {
 			story_id:        chMeta.storyId,
@@ -153,6 +158,22 @@
 		}
 	}
 
+	// The other half of the toggle: forget this story's place everywhere it was
+	// written. The DELETE is fire-and-forget for the same reason the POST is —
+	// localStorage is what the button reads back on the next page load.
+	function removeBookmark() {
+		if (!chMeta) { return; }
+
+		lsRemove(chMeta.storyId);
+
+		if (data.isLoggedIn && data.apiUrl) {
+			fetch(data.apiUrl + '/bookmarks/' + chMeta.storyId, {
+				method: 'DELETE',
+				headers: { 'X-WP-Nonce': data.nonce || '' },
+			}).catch(function () {});
+		}
+	}
+
 	// Auto-save on scroll (debounced 30s) — use fetch so nonce header works
 	var bmTimer = null;
 	if (chMeta && content) {
@@ -165,22 +186,77 @@
 		window.addEventListener('pagehide', function () { saveBookmark(getScrollPct(), true); });
 	}
 
-	// Manual "Save my place" button — visible to all users
+	// Manual bookmark button — a toggle, visible to all users
 	var bmBtn = document.getElementById('fb-bookmark-btn');
 	if (bmBtn && chMeta) {
-		// Show button as saved if any bookmark exists for this story
+		var bmSaved      = false;
+		var bmToast      = null;
+		var bmToastTimer = null;
+
+		// A short confirmation next to the button. The filled icon says what
+		// the state is; this says what just changed, which a colour swap on a
+		// 18px icon does not.
+		function bmSay(message) {
+			if (!bmToast) {
+				bmToast = document.createElement('span');
+				bmToast.className = 'fb-bm-toast';
+				bmToast.setAttribute('role', 'status');
+				(bmBtn.parentNode || bmBtn).appendChild(bmToast);
+			}
+			bmToast.textContent = message;
+			// Two frames: the element has to be in the DOM without the class
+			// before the class goes on, or there is nothing to transition from.
+			requestAnimationFrame(function () {
+				bmToast.classList.add('fb-bm-toast--on');
+			});
+			clearTimeout(bmToastTimer);
+			bmToastTimer = setTimeout(function () {
+				bmToast.classList.remove('fb-bm-toast--on');
+			}, 2400);
+		}
+
+		function bmSetState(saved, atChapter) {
+			bmSaved = !!saved;
+			bmBtn.classList.toggle('fb-bookmark-btn--saved', bmSaved);
+			bmBtn.setAttribute('aria-pressed', bmSaved ? 'true' : 'false');
+			bmBtn.setAttribute('aria-label', bmSaved ? 'Remove bookmark' : 'Save bookmark');
+			bmBtn.title = bmSaved
+				? (atChapter ? 'Saved at Ch.' + atChapter + ' — click to remove' : 'Saved — click to remove')
+				: 'Save my place';
+		}
+
 		var existing = lsGet(chMeta.storyId);
-		if (existing) {
-			bmBtn.classList.add('fb-bookmark-btn--saved');
-			bmBtn.title = existing.chapter_number
-				? 'Saved at Ch.' + existing.chapter_number
-				: 'Place saved';
+		bmSetState(!!existing, existing && existing.chapter_number);
+
+		// For a signed-in reader the server is the authority: their bookmark
+		// may have been saved on another device, where this browser's
+		// localStorage knows nothing about it.
+		if (data.isLoggedIn && data.apiUrl) {
+			fetch(data.apiUrl + '/bookmarks/' + chMeta.storyId, {
+				headers: { 'X-WP-Nonce': data.nonce || '' },
+			}).then(function (res) {
+				return res.ok ? res.json() : null;
+			}).then(function (bm) {
+				if (bm && bm.chapter_id && !bmDismissed) {
+					bmSetState(true, bm.chapter_number);
+				}
+			}).catch(function () {});
 		}
 
 		bmBtn.addEventListener('click', function () {
+			if (bmSaved) {
+				removeBookmark();
+				bmDismissed = true;   // and the autosave leaves it alone
+				bmSetState(false);
+				bmSay('Bookmark removed');
+				return;
+			}
+
+			bmDismissed = false;
 			saveBookmark(getScrollPct(), false);
-			bmBtn.classList.add('fb-bookmark-btn--saved');
-			bmBtn.title = 'Place saved';
+			bmSetState(true, chMeta.chapterNumber);
+			bmSay(chMeta.chapterNumber ? 'Saved at Ch.' + chMeta.chapterNumber : 'Place saved');
+
 			// Brief pulse to confirm the click registered
 			bmBtn.classList.add('fb-bookmark-btn--pulse');
 			setTimeout(function () { bmBtn.classList.remove('fb-bookmark-btn--pulse'); }, 600);

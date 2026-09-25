@@ -345,6 +345,15 @@ class Fictbase_Admin {
 		// tags" is a hidden input the form always sends. The importer and the
 		// REST API reach Fictbase_Story::update() without one, and must not
 		// strip a story's tags as a side effect of touching its title.
+		// Same marker reasoning again. 'inherit' is a real, chosen value here --
+		// it means "follow the site setting" -- so a missing field cannot be
+		// defaulted to it without overwriting a writer's explicit choice.
+		if ( isset( $_POST['fb_comments_present'] ) ) {
+			$data['comments_enabled'] = Fictbase_Comments::sanitize_setting(
+				sanitize_text_field( wp_unslash( $_POST['comments_enabled'] ?? '' ) )
+			);
+		}
+
 		$tag_names = null;
 		if ( isset( $_POST['fb_tags_present'] ) ) {
 			$tag_names = Fictbase_Tag::parse_input( $_POST['tags'] ?? '' );
@@ -486,10 +495,16 @@ class Fictbase_Admin {
 		$reading_width = sanitize_text_field( wp_unslash( $_POST['reading_width'] ?? 'medium' ) );
 		$theme         = sanitize_text_field( wp_unslash( $_POST['theme'] ?? 'light' ) );
 
+		// A checkbox sends nothing when it is off, so absence is "closed". Safe
+		// here in a way it is not on the story form: this handler is only ever
+		// reached by the settings screen, which always renders the field.
+		$comments = isset( $_POST['comments'] ) ? Fictbase_Comments::SETTING_OPEN : Fictbase_Comments::SETTING_CLOSED;
+
 		update_option( 'fictbase_settings', [
 			'font_size'     => in_array( $font_size, $allowed_fonts, true )      ? $font_size     : 'medium',
 			'reading_width' => in_array( $reading_width, $allowed_widths, true ) ? $reading_width : 'medium',
 			'theme'         => in_array( $theme, $allowed_themes, true )         ? $theme         : 'light',
+			'comments'      => $comments,
 		] );
 
 		wp_safe_redirect( add_query_arg( 'fb_saved', '1', admin_url( 'admin.php?page=fictbase-settings' ) ) );

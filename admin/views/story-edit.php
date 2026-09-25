@@ -29,6 +29,10 @@ $cur_tags = $is_new ? '' : Fictbase_Tag::to_input( (int) $story->id );
 // spelling of it, and a tag nobody uses does not help with that.
 $all_tags = Fictbase_Tag::get_all( [ 'in_use_only' => true ] );
 
+$cur_comments = $is_new
+	? Fictbase_Comments::SETTING_INHERIT
+	: Fictbase_Comments::sanitize_setting( $story->comments_enabled ?? '' );
+
 $cur_rating = $is_new
 	? Fictbase_Ratings::default_rating()
 	: Fictbase_Ratings::story_rating( $story );
@@ -269,6 +273,36 @@ $statuses = [
 						value="<?php echo esc_attr( implode( ', ', $cur_custom ) ); ?>"
 						placeholder="<?php echo esc_attr__( 'Separate with commas', 'fictbase' ); ?>">
 				</div>
+			</div>
+
+			<!-- Comments -->
+			<div class="fb-card">
+				<p class="fb-card-title"><?php echo esc_html__( '💬 Comments', 'fictbase' ); ?></p>
+				<?php
+				// The marker, for the same reason as the ratings and tags cards
+				// above: 'inherit' is a real choice, so a form that never
+				// carried the field must not be read as one.
+				?>
+				<input type="hidden" name="fb_comments_present" value="1">
+				<select id="fb-story-comments" name="comments_enabled" style="width:100%;max-width:420px;padding:8px">
+					<?php
+					$fb_default_label = Fictbase_Comments::enabled_globally()
+						? __( 'Use the site setting (currently on)', 'fictbase' )
+						: __( 'Use the site setting (currently off)', 'fictbase' );
+
+					foreach ( [
+						Fictbase_Comments::SETTING_INHERIT => $fb_default_label,
+						Fictbase_Comments::SETTING_OPEN    => __( 'On for this story', 'fictbase' ),
+						Fictbase_Comments::SETTING_CLOSED  => __( 'Off for this story', 'fictbase' ),
+					] as $fb_value => $fb_label ) : ?>
+					<option value="<?php echo esc_attr( $fb_value ); ?>" <?php selected( $cur_comments, $fb_value ); ?>>
+						<?php echo esc_html( $fb_label ); ?>
+					</option>
+					<?php endforeach; ?>
+				</select>
+				<p class="fb-hint" style="margin-top:10px">
+					<?php echo esc_html__( 'Turning comments off keeps the conversation that is already there — it just stops new replies.', 'fictbase' ); ?>
+				</p>
 			</div>
 
 			<!-- Who can read it -->

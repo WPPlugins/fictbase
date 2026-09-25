@@ -64,6 +64,7 @@ class Fictbase_Activator {
   chapter_price_cents INT UNSIGNED DEFAULT NULL,
   content_rating  VARCHAR(20) NOT NULL DEFAULT 'general',
   content_warnings TEXT DEFAULT NULL,
+  comments_enabled VARCHAR(10) NOT NULL DEFAULT 'inherit',
   created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY  (id),
@@ -86,10 +87,12 @@ class Fictbase_Activator {
   scheduled_at   DATETIME DEFAULT NULL,
   published_at   DATETIME DEFAULT NULL,
   word_count     INT UNSIGNED NOT NULL DEFAULT 0,
+  wp_post_id     BIGINT UNSIGNED DEFAULT NULL,
   created_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY  (id),
-  KEY story_id (story_id)
+  KEY story_id (story_id),
+  KEY wp_post_id (wp_post_id)
 ) $charset;" );
 
 		dbDelta( "CREATE TABLE {$wpdb->prefix}fictbase_genres (
@@ -229,6 +232,31 @@ class Fictbase_Activator {
 
 		self::migrate_premium_to_access_level();
 		self::ensure_fulltext_indexes();
+		self::schedule_comment_backfill();
+	}
+
+	/**
+	 * Queue the one-time shadow-post backfill for chapters that predate 2.8.0.
+	 *
+	 * Deliberately not done inline. This runs on plugins_loaded during
+	 * somebody's page load, and wp_insert_post() on a catalogue of a few
+	 * thousand chapters would blow through max_execution_time and leave the
+	 * upgrade half-applied. So the work goes to cron in batches, and the queue
+	 * is only ever primed once -- see Fictbase_Comments::run_backfill().
+	 *
+	 * Nothing depends on the backfill finishing. A chapter whose shadow post
+	 * has not been made yet gets one lazily the first time its page renders, so
+	 * a site whose cron never fires still ends up with comments on every
+	 * chapter a reader actually visits.
+	 */
+	private static function schedule_comment_backfill(): void {
+		if ( get_option( Fictbase_Comments::OPTION_BACKFILL_DONE ) ) {
+			return;
+		}
+
+		if ( ! wp_next_scheduled( Fictbase_Comments::BACKFILL_HOOK ) ) {
+			wp_schedule_single_event( time() + 30, Fictbase_Comments::BACKFILL_HOOK );
+		}
 	}
 
 	/**

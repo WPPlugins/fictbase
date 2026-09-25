@@ -152,6 +152,9 @@ class Fictbase_Chapter {
 		if ( self::valid_status( $data['chapter_status'] ) === 'published' ) {
 			$chapter_obj = self::get_by_id( $new_id );
 			if ( $chapter_obj ) {
+				// Before the hook, so anything listening to a publish already
+				// has somewhere to hang a comment.
+				Fictbase_Comments::sync_chapter( $chapter_obj );
 				do_action( 'fictbase_chapter_published', $chapter_obj->story_id, $chapter_obj );
 			}
 		}
@@ -238,6 +241,15 @@ class Fictbase_Chapter {
 
 		$result = $wpdb->update( self::table(), $update, [ 'id' => $id ], $formats, [ '%d' ] );
 
+		// Keeps the shadow post's title and comment_status in step with the
+		// chapter. Cheap when nothing has changed -- it is one wp_update_post
+		// on a row that already exists -- and it is the only thing that closes
+		// comments when a chapter is pulled back to draft.
+		$synced = self::get_by_id( $id );
+		if ( $synced ) {
+			Fictbase_Comments::sync_chapter( $synced );
+		}
+
 		if ( $fire_published ) {
 			$chapter_obj = self::get_by_id( $id );
 			if ( $chapter_obj ) {
@@ -248,10 +260,14 @@ class Fictbase_Chapter {
 		return $result;
 	}
 
-	/** Delete a chapter and its views. */
+	/** Delete a chapter, its views, and its comment thread. */
 	public static function delete( $id ) {
 		global $wpdb;
 		$id = absint( $id );
+		// First, while the row is still there to read wp_post_id from. There is
+		// no foreign key to cascade, so a shadow post left behind here would
+		// keep answering on a URL whose chapter no longer exists.
+		Fictbase_Comments::delete_for_chapter( $id );
 		$wpdb->delete( $wpdb->prefix . 'fictbase_chapter_views', [ 'chapter_id' => $id ], [ '%d' ] );
 		return $wpdb->delete( self::table(), [ 'id' => $id ], [ '%d' ] );
 	}

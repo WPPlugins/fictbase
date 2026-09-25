@@ -4,7 +4,7 @@ Tags: fiction, web-novel, chapters, stories, writing
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 2.7.0
+Stable tag: 2.8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -68,6 +68,15 @@ Platforms like Wattpad and Royal Road give you discovery, then take everything e
 * Spelling does not fork the tag — "Slow Burn", "slow burn" and "Slow-Burn" are the same one
 * Tag pages are in your sitemap and are meant to be indexed, so readers can find you by what you write
 * Rename a tag anywhere it is used from the Tags screen; the web address never changes, so nothing breaks
+
+**Comments**
+
+* Readers discuss a chapter under the chapter itself, using WordPress comments
+* Moderation, spam filtering, threading and email notifications work exactly as they do on posts — Akismet included
+* Off until you switch them on, site-wide, from FICTBASE → Settings
+* Any single story can override the site setting: always on, always off, or follow the site
+* Comments on members-only and paid chapters are visible only to readers who can read the chapter — they stay out of feeds, the REST API and search
+* Closing comments keeps the conversation that is already there; it just stops new replies
 
 **Developer and Site Tools**
 
@@ -139,6 +148,31 @@ The free plugin stores no visitor data and sends nothing anywhere. Licence key v
 5. Custom CSS editor (Pro) — scoped CSS for story listing, story page, and chapter reader
 
 == Changelog ==
+
+= 2.8.0 =
+* New: comments on chapters. Readers reply under the chapter they just read,
+  using WordPress's own comment system — so moderation, threading, spam
+  filtering and the notification emails you already know all work unchanged,
+  and Akismet works too.
+* New: comments are off until you turn them on. FICTBASE → Settings has the
+  site-wide switch, and each story's edit screen can override it — always on,
+  always off, or follow the site.
+* New: a chapter that is members-only or paid keeps its discussion private too.
+  Only readers who can read the chapter see the thread; it stays out of your
+  comment feed, the REST API and anywhere else comments are listed.
+* Note: turning comments off on a story does not delete anything. The
+  conversation stays on the page; it just stops taking new replies.
+* Note: existing chapters are linked up in the background the first time you
+  load the site after upgrading. Nothing to run, and nothing to click.
+* Fix: the bar above a chapter ran the story title straight into the chapter
+  label — "The Lighthouse at Vessel BayChapter 1" — with no space between them.
+  It now spaces them properly, shortens a very long story title instead of
+  pushing the buttons off the row, and drops the buttons onto their own line on
+  a narrow screen.
+* Fix: the bookmark button now switches off as well as on. Clicking it a second
+  time removes the bookmark instead of doing nothing, it says which way it just
+  went, and it shows a marker while a place is saved. Signed-in readers see the
+  right state on a chapter they bookmarked from another device.
 
 = 2.7.0 =
 * New: tags. Give a story as many tags as fit it — "slow burn", "found family",

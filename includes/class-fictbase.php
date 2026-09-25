@@ -30,6 +30,7 @@ class Fictbase {
 		( new Fictbase_Sitemap() )->init();
 		( new Fictbase_Feed() )->init();
 		( new Fictbase_Search() )->init();
+		( new Fictbase_Comments() )->init();
 
 		// Allow Pro plugin to hook in after core classes are loaded.
 		do_action( 'fictbase_loaded' );
@@ -134,7 +135,10 @@ class Fictbase {
 			'show_ui'      => false,
 			'show_in_rest' => true,
 			'rewrite'      => false,
-			'supports'     => [ 'title', 'editor', 'author' ],
+			// 'comments' is what the whole shadow-post bridge rests on: without
+			// it get_default_comment_status() closes every post this plugin
+			// creates. See Fictbase_Comments.
+			'supports'     => [ 'title', 'editor', 'author', 'comments' ],
 		] );
 	}
 

@@ -6,6 +6,9 @@ $settings = wp_parse_args( get_option( 'fictbase_settings', [] ), [
 	'font_size'     => 'medium',
 	'reading_width' => 'medium',
 	'theme'         => 'light',
+	// Off by default. Comments are somebody else's words on a writer's page;
+	// they get switched on deliberately, not by upgrading a plugin.
+	'comments'      => 'closed',
 ] );
 
 $saved = isset( $_GET['fb_saved'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -55,6 +58,31 @@ $saved = isset( $_GET['fb_saved'] ); // phpcs:ignore WordPress.Security.NonceVer
 						<?php echo esc_html( $label ); ?>
 					</label>
 					<?php endforeach; ?>
+				</td>
+			</tr>
+		</table>
+
+		<h2 class="title"><?php echo esc_html__( 'Comments', 'fictbase' ); ?></h2>
+		<table class="form-table" role="presentation">
+			<tr>
+				<th scope="row"><?php echo esc_html__( 'Chapter Comments', 'fictbase' ); ?></th>
+				<td>
+					<label>
+						<input type="checkbox" name="comments" value="1" <?php checked( $settings['comments'], 'open' ); ?>>
+						<?php echo esc_html__( 'Let readers comment on chapters', 'fictbase' ); ?>
+					</label>
+					<p class="description">
+						<?php echo esc_html__( 'Uses WordPress comments, so moderation, spam filtering and email notifications work exactly as they do on posts. Any single story can override this on its edit screen.', 'fictbase' ); ?>
+					</p>
+					<p class="description">
+						<?php
+						printf(
+							/* translators: %s: link to the WordPress Discussion settings screen */
+							esc_html__( 'Moderation rules, threading and avatars come from %s.', 'fictbase' ),
+							'<a href="' . esc_url( admin_url( 'options-discussion.php' ) ) . '">' . esc_html__( 'Settings → Discussion', 'fictbase' ) . '</a>'
+						);
+						?>
+					</p>
 				</td>
 			</tr>
 		</table>

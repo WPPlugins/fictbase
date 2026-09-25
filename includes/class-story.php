@@ -193,6 +193,7 @@ class Fictbase_Story {
 			'access_level'    => Fictbase_Access::LEVEL_PUBLIC,
 			'content_rating'  => Fictbase_Ratings::default_rating(),
 			'content_warnings' => '',
+			'comments_enabled' => Fictbase_Comments::SETTING_INHERIT,
 		] );
 
 		$slug = self::unique_slug( sanitize_title( $data['title'] ) );
@@ -215,9 +216,10 @@ class Fictbase_Story {
 			// Fictbase_Access, and deliberately so.
 			'content_rating'      => Fictbase_Ratings::sanitize( $data['content_rating'] ),
 			'content_warnings'    => Fictbase_Ratings::sanitize_warnings( $data['content_warnings'] ),
+			'comments_enabled'    => Fictbase_Comments::sanitize_setting( $data['comments_enabled'] ),
 			// $format is positional: anything appended above needs its type
 			// appended below, in the same order.
-		], [ '%d', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%d', '%s', '%s' ] );
+		], [ '%d', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%d', '%s', '%s', '%s' ] );
 
 		if ( $inserted === false ) {
 			return new WP_Error( 'db_insert_failed', __( 'Failed to save story. Please try again.', 'fictbase' ), [ 'db_error' => $wpdb->last_error ] );
@@ -293,10 +295,37 @@ class Fictbase_Story {
 			$formats[]                  = '%s';
 		}
 
+		if ( isset( $data['comments_enabled'] ) ) {
+			$update['comments_enabled'] = Fictbase_Comments::sanitize_setting( $data['comments_enabled'] );
+			$formats[]                  = '%s';
+		}
+
 		$update['updated_at'] = current_time( 'mysql' );
 		$formats[]            = '%s';
 
-		return $wpdb->update( self::table(), $update, [ 'id' => $id ], $formats, [ '%d' ] );
+		$result = $wpdb->update( self::table(), $update, [ 'id' => $id ], $formats, [ '%d' ] );
+
+		// Turning comments off on a story has to reach the chapters' shadow
+		// posts, or the form keeps rendering on every one of them.
+		if ( isset( $data['comments_enabled'] ) ) {
+			self::resync_comment_status( $id );
+		}
+
+		return $result;
+	}
+
+	/** Push the story's comment setting down onto every chapter's shadow post. */
+	private static function resync_comment_status( int $story_id ): void {
+		$story = self::get_by_id( $story_id );
+		if ( ! $story ) {
+			return;
+		}
+
+		foreach ( Fictbase_Chapter::get_by_story( $story_id ) as $chapter ) {
+			if ( ! empty( $chapter->wp_post_id ) ) {
+				Fictbase_Comments::sync_chapter( $chapter, $story );
+			}
+		}
 	}
 
 	/**
@@ -335,6 +364,10 @@ class Fictbase_Story {
 			);
 			$wpdb->query( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 		}
+
+		// Shadow posts before the chapter rows, for the same reason the views go
+		// first: wp_post_id lives on the row that is about to be deleted.
+		Fictbase_Comments::delete_for_story( $id );
 
 		$wpdb->delete( self::chapters_table(), [ 'story_id' => $id ], [ '%d' ] );
 

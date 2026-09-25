@@ -601,6 +601,9 @@ body.fictbase-reader-page .fb-reader-footer {
 #fb-reader {
   --fb-accent:    #4f46e5;
   --fb-accent-dk: #4338ca;
+  /* Was only ever defined on the virtual pages, so the bookmark button's
+     saved and hover backgrounds resolved to nothing inside the reader. */
+  --fb-accent-bg: #eef2ff;
   --fb-text:      #18181b;
   --fb-muted:     #71717a;
   --fb-light:     #a1a1aa;
@@ -621,6 +624,7 @@ body.fictbase-reader-page .fb-reader-footer {
 .fb-reader .fb-reader-header,
 .fb-reader .fb-reader-footer,
 .fb-reader .fb-reader-nav,
+.fb-reader .fb-comments,
 .fb-reader .fb-breadcrumb {
   max-width: 720px;
   margin-left: auto;
@@ -633,12 +637,14 @@ body.fictbase-reader-page .fb-reader-footer {
 .fb-width-narrow .fb-reader-header,
 .fb-width-narrow .fb-reader-footer,
 .fb-width-narrow .fb-reader-nav,
+.fb-width-narrow .fb-comments,
 .fb-width-narrow .fb-breadcrumb { max-width: 580px; }
 
 .fb-width-wide .fb-reader-content,
 .fb-width-wide .fb-reader-header,
 .fb-width-wide .fb-reader-footer,
 .fb-width-wide .fb-reader-nav,
+.fb-width-wide .fb-comments,
 .fb-width-wide .fb-breadcrumb { max-width: 880px; }
 
 /* Font size variants */
@@ -647,10 +653,15 @@ body.fictbase-reader-page .fb-reader-footer {
 .fb-font-large  .fb-reader-content { font-size: 1.25rem; }
 
 /* Top nav */
+/* The tools group carries margin-left:auto, which eats the free space
+   space-between would otherwise have distributed -- so the story title and the
+   chapter label ran together with no gap at all. gap is what separates them;
+   the auto margin still pushes the tools to the right. */
 .fb-reader-nav {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 14px;
   padding-top: 18px;
   padding-bottom: 18px;
   font-size: .875rem;
@@ -667,9 +678,15 @@ body.fictbase-reader-page .fb-reader-footer {
   color: var(--fb-muted);
   font-weight: 500;
   transition: color .15s;
-  display: flex;
-  align-items: center;
-  gap: 4px;
+  /* Block, not flex: the arrow and the title are one text node, and
+     text-overflow does not apply to the anonymous item a flex container would
+     wrap that text in. A long story title truncates here rather than shoving
+     the chapter label and the tools off the row. */
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .fb-reader-nav__back:hover { color: var(--fb-accent); }
@@ -678,6 +695,7 @@ body.fictbase-reader-page .fb-reader-footer {
   font-weight: 600;
   color: var(--fb-text);
   font-size: .825rem;
+  white-space: nowrap;
 }
 
 /* Reader header */
@@ -806,8 +824,10 @@ body .fb-reader-content p {
    PRO FEATURES
    =================================================================== */
 
-/* Bookmark button */
+/* Bookmark button — a toggle: filled means this story has a saved place, and
+   clicking again removes it. */
 .fb-bookmark-btn {
+  position: relative;
   background: none;
   border: none;
   cursor: pointer;
@@ -821,17 +841,59 @@ body .fb-reader-content p {
 
 .fb-bookmark-btn:hover { color: var(--fb-accent); background: var(--fb-accent-bg); }
 
-/* Saved state — stays filled until a different chapter is opened */
+/* Saved state */
 .fb-bookmark-btn--saved { color: var(--fb-accent); background: var(--fb-accent-bg); }
 .fb-bookmark-btn--saved svg { fill: var(--fb-accent); stroke: var(--fb-accent); }
 
-/* Brief pulse on click to confirm save */
+/* The dot is the at-a-glance answer to "is this saved?". A fill alone is easy
+   to miss on an 18px icon, and it is the only standing cue that the next click
+   removes something rather than saving it again. */
+.fb-bookmark-btn--saved::after {
+  content: '';
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--fb-accent);
+  border: 1.5px solid var(--fb-surface);
+}
+
+/* Confirmation, beside the button that caused it. role="status" is on the
+   element, so it is announced as well as shown. */
+.fb-bm-toast {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 20;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--fb-text);
+  color: var(--fb-surface);
+  font-size: .74rem;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .18);
+  opacity: 0;
+  transform: translateY(-4px);
+  pointer-events: none;
+  transition: opacity .18s ease, transform .18s ease;
+}
+.fb-bm-toast--on { opacity: 1; transform: translateY(0); }
+
+/* Brief pulse on click to confirm the save registered */
 @keyframes fb-bm-pulse {
   0%   { transform: scale(1); }
   40%  { transform: scale(1.35); }
   100% { transform: scale(1); }
 }
 .fb-bookmark-btn--pulse svg { animation: fb-bm-pulse .6s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fb-bm-toast { transition: none; }
+  .fb-bookmark-btn--pulse svg { animation: none; }
+}
 
 /* "Previously On" recap */
 .fb-recap {
@@ -912,6 +974,7 @@ details[open] .fb-recap { border-bottom: none; }
 /* ── Dark theme tokens — applies to reader AND all virtual pages ── */
 .fb-theme-dark,
 .fb-theme-dark #fb-reader {
+  --fb-accent-bg: rgba(79, 70, 229, .22);
   --fb-text:      #f4f4f5;
   --fb-text-2:    #d4d4d8;
   --fb-muted:     #a1a1aa;
@@ -961,6 +1024,7 @@ details[open] .fb-recap { border-bottom: none; }
 
 @media (prefers-color-scheme: dark) {
   .fb-theme-auto {
+    --fb-accent-bg: rgba(79, 70, 229, .22);
     --fb-text: #f4f4f5; --fb-text-2: #d4d4d8;
     --fb-muted: #a1a1aa; --fb-light: #71717a;
     --fb-surface: #1c1c1e; --fb-surface-2: #2c2c2e;
@@ -1050,6 +1114,7 @@ details[open] .fb-recap { border-bottom: none; }
   align-items: center;
   gap: 10px;
   margin-left: auto;
+  position: relative;   /* the confirmation toast anchors here */
 }
 
 #fb-reader .fb-reader-nav__bm-link {
@@ -1270,7 +1335,14 @@ details[open] .fb-recap { border-bottom: none; }
     padding: 16px;
   }
   .fb-bm-page-header { flex-direction: column; gap: 4px; }
-  .fb-reader-nav__bm-link span { display: none; } /* show icon only on very small screens */
+  /* Icon only on a phone. The label is a bare text node, not a <span>, so it
+     is collapsed with font-size rather than selected -- the rule that tried to
+     hide a <span> here never matched anything. */
+  #fb-reader .fb-reader-nav__bm-link {
+    font-size: 0;
+    gap: 0;
+    padding: 6px;
+  }
 }
 
 /* ===================================================================
@@ -1882,4 +1954,215 @@ details[open] .fb-recap { border-bottom: none; }
 @media (prefers-color-scheme: dark) {
   .fb-theme-auto .fb-tag-chip:hover,
   .fb-theme-auto .fb-tag-chip:focus-visible { background: #1e1b4b; color: #a5b4fc !important; }
+}
+
+
+/* ===================================================================
+   COMMENTS (chapter thread)
+   Every colour comes from the #fb-reader token block, so the dark and
+   auto themes above recolour this section without a rule of their own.
+   The exceptions are at the bottom: form controls, which browsers paint
+   white regardless of what the page around them says.
+   =================================================================== */
+
+.fb-comments {
+  margin-top: 56px;
+  padding-top: 36px;
+  border-top: 1px solid var(--fb-border);
+}
+
+.fb-comments__title {
+  margin: 0 0 24px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: .01em;
+  color: var(--fb-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.fb-comments__empty,
+.fb-comments__closed {
+  margin: 0 0 24px;
+  font-size: .9rem;
+  color: var(--fb-muted);
+}
+
+.fb-comment-list,
+.fb-comment-list .children {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Replies step in, with a rule marking the thread they belong to. One
+   step is enough to read the nesting; deeper indents run a fifth-level
+   reply off the side of a phone. */
+.fb-comment-list .children {
+  margin: 16px 0 0 14px;
+  padding-left: 18px;
+  border-left: 2px solid var(--fb-border);
+}
+
+.fb-comment {
+  margin: 0 0 24px;
+}
+
+.fb-comment__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.fb-comment__avatar {
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.fb-comment__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.fb-comment__author {
+  font-size: .9rem;
+  font-weight: 700;
+  color: var(--fb-text);
+}
+
+.fb-comment__date {
+  font-size: .75rem;
+  color: var(--fb-light) !important;
+  text-decoration: none;
+}
+
+.fb-comment__date:hover { color: var(--fb-accent) !important; }
+
+.fb-comment__text {
+  font-size: .95rem;
+  line-height: 1.7;
+  color: var(--fb-text);
+}
+
+.fb-comment__text p { margin: 0 0 12px; }
+.fb-comment__text p:last-child { margin-bottom: 0; }
+
+.fb-comment__reply {
+  margin-top: 8px;
+  font-size: .8rem;
+}
+
+.fb-comment__reply a {
+  color: var(--fb-muted) !important;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.fb-comment__reply a:hover { color: var(--fb-accent) !important; }
+
+/* A comment held for moderation is only ever shown to the person who
+   left it, so it is marked rather than hidden. */
+.fb-comment--pending > .fb-comment__body { opacity: .72; }
+
+.fb-comment__pending {
+  margin: 0 0 8px;
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--fb-light);
+}
+
+/* ---- The form ---- */
+
+.fb-comments .fb-comment-form,
+.fb-comments #respond {
+  margin-top: 32px;
+}
+
+.fb-comments #reply-title {
+  margin: 0 0 16px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--fb-text);
+}
+
+.fb-comments #reply-title small { font-size: .8rem; font-weight: 500; margin-left: 8px; }
+
+.fb-comments .fb-comment-form__field label,
+.fb-comments .comment-form-author label,
+.fb-comments .comment-form-email label,
+.fb-comments .comment-form-url label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: .8rem;
+  font-weight: 600;
+  color: var(--fb-muted);
+}
+
+.fb-comments p { margin: 0 0 16px; }
+
+.fb-comments textarea,
+.fb-comments input[type="text"],
+.fb-comments input[type="email"],
+.fb-comments input[type="url"] {
+  width: 100%;
+  max-width: 100%;
+  padding: 11px 14px;
+  border: 1.5px solid var(--fb-border);
+  border-radius: var(--fb-radius-sm, 8px);
+  background: var(--fb-surface);
+  color: var(--fb-text);
+  font-family: var(--fb-font);
+  font-size: .95rem;
+  line-height: 1.6;
+  box-sizing: border-box;
+  outline: none;
+}
+
+.fb-comments textarea:focus,
+.fb-comments input[type="text"]:focus,
+.fb-comments input[type="email"]:focus,
+.fb-comments input[type="url"]:focus {
+  border-color: var(--fb-accent);
+}
+
+.fb-comments .comment-notes,
+.fb-comments .comment-form-cookies-consent label,
+.fb-comments .logged-in-as,
+.fb-comments .must-log-in {
+  font-size: .8rem;
+  color: var(--fb-muted);
+}
+
+.fb-comments .comment-form-cookies-consent {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fb-comments .comment-form-cookies-consent input { margin: 0; }
+
+/* Dark grounds: the token block recolours everything above except the
+   controls, which the browser paints from its own defaults. */
+.fb-theme-dark .fb-comments textarea,
+.fb-theme-dark .fb-comments input[type="text"],
+.fb-theme-dark .fb-comments input[type="email"],
+.fb-theme-dark .fb-comments input[type="url"] {
+  background: #1c1c1e;
+  border-color: #3f3f46;
+  color: #f4f4f5;
+}
+
+@media (prefers-color-scheme: dark) {
+  .fb-theme-auto .fb-comments textarea,
+  .fb-theme-auto .fb-comments input[type="text"],
+  .fb-theme-auto .fb-comments input[type="email"],
+  .fb-theme-auto .fb-comments input[type="url"] {
+    background: #1c1c1e;
+    border-color: #3f3f46;
+    color: #f4f4f5;
+  }
 }

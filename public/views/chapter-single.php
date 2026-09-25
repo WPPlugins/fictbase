@@ -242,4 +242,10 @@ $author    = get_userdata( $story->wp_author_id );
 		<?php endif; ?>
 	</footer>
 
+	<?php
+	// Below the prev/next nav on purpose: a reader who finished the chapter
+	// wants the next one first, and the discussion second.
+	Fictbase_Comments::render( $chapter, $story );
+	?>
+
 </div><!-- #fb-reader -->

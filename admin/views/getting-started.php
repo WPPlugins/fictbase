@@ -227,8 +227,8 @@ $has_stories   = $story_count > 0;
 			   style="font-size:13px;color:#4f46e5;text-decoration:none;font-weight:500">📖 <?php echo esc_html__( 'Documentation', 'fictbase' ); ?></a>
 			<a href="https://fictbase.com/how-it-works" target="_blank" rel="noopener noreferrer"
 			   style="font-size:13px;color:#4f46e5;text-decoration:none;font-weight:500">🚀 <?php echo esc_html__( 'How it works', 'fictbase' ); ?></a>
-			<a href="mailto:support@fictbase.io"
-			   style="font-size:13px;color:#4f46e5;text-decoration:none;font-weight:500">✉️ <?php echo esc_html__( 'support@fictbase.io', 'fictbase' ); ?></a>
+			<a href="https://fictbase.com/support" target="_blank" rel="noopener noreferrer"
+			   style="font-size:13px;color:#4f46e5;text-decoration:none;font-weight:500">✉️ <?php echo esc_html__( 'Get support', 'fictbase' ); ?></a>
 		</div>
 
 	</div>
