@@ -339,6 +339,39 @@ class Fictbase_Public {
 				return $parts;
 			} );
 		}
+
+		// One class present on all six FICTBASE page types. Themes and the Pro
+		// Custom CSS panel need a single hook they can rely on; until now only
+		// the chapter reader carried one, so story, list, tag, search and
+		// bookmarks pages were unstyleable without targeting the borrowed page
+		// id that prepare_virtual_page() attaches above. The reader keeps its
+		// own more specific class as well.
+		add_filter( 'body_class', function( $classes ) {
+			$classes[] = 'fictbase-page';
+			return $classes;
+		} );
+
+		$settings = $this->get_settings();
+
+		if ( ! empty( $settings['hide_widget_areas'] ) ) {
+			// Empty every widget area, for this request only. Themes guard their
+			// sidebar and footer blocks with is_active_sidebar(), which now
+			// returns false, so that markup is never emitted at all. Hiding it
+			// in CSS instead would leave the empty containers and their padding
+			// behind, which is the usual complaint. The rest of the site keeps
+			// its widgets: nothing is saved, and the filter dies with the
+			// request.
+			add_filter( 'sidebars_widgets', function( $widgets ) {
+				foreach ( array_keys( $widgets ) as $id ) {
+					// wp_inactive_widgets is the holding pen behind Appearance
+					// → Widgets. Clearing it would be a real data change.
+					if ( 'wp_inactive_widgets' !== $id ) {
+						$widgets[ $id ] = [];
+					}
+				}
+				return $widgets;
+			}, 99 );
+		}
 	}
 
 	/**
@@ -404,9 +437,13 @@ class Fictbase_Public {
 
 	private function get_settings(): array {
 		return wp_parse_args( get_option( 'fictbase_settings', [] ), [
-			'font_size'     => 'medium',
-			'reading_width' => 'medium',
-			'theme'         => 'light',
+			'font_size'         => 'medium',
+			'reading_width'     => 'medium',
+			'theme'             => 'light',
+			// Off by default. Switching it on removes markup the theme would
+			// otherwise print, so it is a deliberate choice and never something
+			// a plugin update does to a live site on the owner's behalf.
+			'hide_widget_areas' => false,
 		] );
 	}
 }

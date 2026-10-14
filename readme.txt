@@ -4,7 +4,7 @@ Tags: fiction, web-novel, chapters, stories, writing
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 2.8.0
+Stable tag: 2.9.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -83,6 +83,8 @@ Platforms like Wattpad and Royal Road give you discovery, then take everything e
 * Shortcodes: `[fictbase_list]`, `[fictbase_story id="5"]`, `[fictbase_chapters story_id="5"]`
 * REST API: GET stories, GET chapters, POST view tracking
 * Works with any WordPress theme — injects CSS only on fiction pages
+* Optional switch to drop sidebars and footer widgets on fiction pages only
+* A `fictbase-page` body class on every page FICTBASE renders, for your own CSS
 
 = Pro Features =
 
@@ -134,7 +136,10 @@ Pro is an optional paid add-on (from $9.99/month or $99/year) that unlocks drip 
 Yes. FICTBASE injects its own CSS only on story and chapter pages. Your existing theme header and footer continue to wrap reader pages.
 
 = How do I change the look of chapter pages? =
-Go to **FICTBASE → Settings**. You can choose light/dark/auto theme, font size, reading width, and add custom CSS. For deeper changes, copy the template files from the plugin's `public/views/` folder into a `fictbase/` subfolder in your theme.
+Go to **FICTBASE → Settings**. You can choose light/dark/auto theme, font size and reading width. For your own CSS, every page FICTBASE renders carries a `fictbase-page` body class, and the chapter reader also carries `fictbase-reader-page`. For deeper changes, copy the template files from the plugin's `public/views/` folder into a `fictbase/` subfolder in your theme. Pro adds a Custom CSS editor with separate boxes per page type.
+
+= Can I style fiction pages differently from the rest of my site? =
+Yes. Target the `fictbase-page` body class, which is present on your story list, story pages, chapter reader, tag, search and bookmarks pages and nowhere else. If what you want is to drop the sidebar and footer widgets on those pages while keeping them everywhere else, there is a switch for it under **FICTBASE → Settings → Page Layout**, no CSS needed.
 
 = Is this GDPR-friendly? =
 The free plugin stores no visitor data and sends nothing anywhere. Licence key validation is performed by the separate Pro add-on, not by this plugin. Pro's email subscriber feature stores email addresses in your own WordPress database.
@@ -148,6 +153,18 @@ The free plugin stores no visitor data and sends nothing anywhere. Licence key v
 5. Custom CSS editor (Pro) — scoped CSS for story listing, story page, and chapter reader
 
 == Changelog ==
+
+= 2.9.0 =
+* New: a switch to hide sidebars and footer widgets on fiction pages only,
+  under FICTBASE → Settings → Page Layout. Off by default. It stops your theme
+  printing those blocks rather than hiding them, so you are not left with empty
+  containers and their spacing. The rest of your site keeps its widgets, and
+  nothing is deleted: untick it and they come straight back.
+* New: a `fictbase-page` body class on every page FICTBASE renders, not just
+  the chapter reader. Previously the story list, story pages, tag, search and
+  bookmarks pages had nothing reliable to hook your own CSS onto.
+* Fixed: the FAQ said this plugin's Settings screen had a custom CSS field. It
+  does not; that is part of Pro. Corrected.
 
 = 2.8.0 =
 * New: comments on chapters. Readers reply under the chapter they just read,

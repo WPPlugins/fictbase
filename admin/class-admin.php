@@ -500,11 +500,18 @@ class Fictbase_Admin {
 		// reached by the settings screen, which always renders the field.
 		$comments = isset( $_POST['comments'] ) ? Fictbase_Comments::SETTING_OPEN : Fictbase_Comments::SETTING_CLOSED;
 
+		// Same reasoning as $comments above: the settings screen always renders
+		// this field, so an absent key means the box was unticked.
+		$hide_widget_areas = isset( $_POST['hide_widget_areas'] );
+
+		// Every key this option carries is rewritten here, so a key left out of
+		// this array is silently dropped the next time anyone saves settings.
 		update_option( 'fictbase_settings', [
-			'font_size'     => in_array( $font_size, $allowed_fonts, true )      ? $font_size     : 'medium',
-			'reading_width' => in_array( $reading_width, $allowed_widths, true ) ? $reading_width : 'medium',
-			'theme'         => in_array( $theme, $allowed_themes, true )         ? $theme         : 'light',
-			'comments'      => $comments,
+			'font_size'         => in_array( $font_size, $allowed_fonts, true )      ? $font_size     : 'medium',
+			'reading_width'     => in_array( $reading_width, $allowed_widths, true ) ? $reading_width : 'medium',
+			'theme'             => in_array( $theme, $allowed_themes, true )         ? $theme         : 'light',
+			'comments'          => $comments,
+			'hide_widget_areas' => $hide_widget_areas,
 		] );
 
 		wp_safe_redirect( add_query_arg( 'fb_saved', '1', admin_url( 'admin.php?page=fictbase-settings' ) ) );

@@ -3,12 +3,14 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 if ( ! current_user_can( 'manage_options' ) ) wp_die( esc_html__( 'Access denied.', 'fictbase' ) );
 
 $settings = wp_parse_args( get_option( 'fictbase_settings', [] ), [
-	'font_size'     => 'medium',
-	'reading_width' => 'medium',
-	'theme'         => 'light',
+	'font_size'         => 'medium',
+	'reading_width'     => 'medium',
+	'theme'             => 'light',
 	// Off by default. Comments are somebody else's words on a writer's page;
 	// they get switched on deliberately, not by upgrading a plugin.
-	'comments'      => 'closed',
+	'comments'          => 'closed',
+	// Likewise off: this one removes markup the theme would print.
+	'hide_widget_areas' => false,
 ] );
 
 $saved = isset( $_GET['fb_saved'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -82,6 +84,25 @@ $saved = isset( $_GET['fb_saved'] ); // phpcs:ignore WordPress.Security.NonceVer
 							'<a href="' . esc_url( admin_url( 'options-discussion.php' ) ) . '">' . esc_html__( 'Settings → Discussion', 'fictbase' ) . '</a>'
 						);
 						?>
+					</p>
+				</td>
+			</tr>
+		</table>
+
+		<h2 class="title"><?php echo esc_html__( 'Page Layout', 'fictbase' ); ?></h2>
+		<table class="form-table" role="presentation">
+			<tr>
+				<th scope="row"><?php echo esc_html__( 'Widget Areas', 'fictbase' ); ?></th>
+				<td>
+					<label>
+						<input type="checkbox" name="hide_widget_areas" value="1" <?php checked( ! empty( $settings['hide_widget_areas'] ) ); ?>>
+						<?php echo esc_html__( 'Hide sidebars and footer widgets on FICTBASE pages', 'fictbase' ); ?>
+					</label>
+					<p class="description">
+						<?php echo esc_html__( 'Applies to your story list, story pages, chapter reader, tag, search and bookmarks pages. The rest of your site keeps its widgets exactly as they are, and nothing is deleted: untick this and they come straight back.', 'fictbase' ); ?>
+					</p>
+					<p class="description">
+						<?php echo esc_html__( 'Your theme stops printing those blocks entirely rather than hiding them, so no empty containers or leftover spacing are left behind.', 'fictbase' ); ?>
 					</p>
 				</td>
 			</tr>
