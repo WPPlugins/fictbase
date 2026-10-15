@@ -198,8 +198,15 @@ class Fictbase_Story {
 
 		$slug = self::unique_slug( sanitize_title( $data['title'] ) );
 
+		// Same rule as update(): an id that is not a user who can write here
+		// falls back to whoever is creating the story, never to nobody.
+		$author_id = absint( $data['wp_author_id'] );
+		if ( ! self::is_valid_author( $author_id ) ) {
+			$author_id = get_current_user_id();
+		}
+
 		$inserted = $wpdb->insert( self::table(), [
-			'wp_author_id'    => absint( $data['wp_author_id'] ),
+			'wp_author_id'    => $author_id,
 			'title'           => sanitize_text_field( $data['title'] ),
 			'slug'            => $slug,
 			'description'     => wp_kses_post( $data['description'] ),
@@ -259,6 +266,15 @@ class Fictbase_Story {
 			$update['story_status'] = in_array( $data['story_status'], $allowed_statuses, true )
 				? $data['story_status'] : 'draft';
 			$formats[] = '%s';
+		}
+
+		// Reattributing a story. Anything that is not a user who can write
+		// here is dropped rather than written: the column is what the byline,
+		// the feed and Fictbase_Access::is_story_author() all read, so a bad
+		// id would orphan the story instead of just mislabelling it.
+		if ( isset( $data['wp_author_id'] ) && self::is_valid_author( absint( $data['wp_author_id'] ) ) ) {
+			$update['wp_author_id'] = absint( $data['wp_author_id'] );
+			$formats[]              = '%d';
 		}
 		if ( isset( $data['access_level'] ) ) {
 			// The stored level is read back so a row already on `paid` keeps it
@@ -377,6 +393,32 @@ class Fictbase_Story {
 		Fictbase_Tag::detach_all_for_story( $id );
 
 		return $wpdb->delete( self::table(), [ 'id' => $id ], [ '%d' ] );
+	}
+
+	/**
+	 * The users a story may be attributed to.
+	 *
+	 * Anyone who can write on this site, which is Contributor upwards. The
+	 * byline under a chapter is a credit, not a permission: a site that
+	 * publishes everything through one house account still wants the name of
+	 * the editor who actually did the work on it.
+	 *
+	 * @return array<int, \WP_User>
+	 */
+	public static function author_choices(): array {
+		return get_users( [
+			'capability' => 'edit_posts',
+			'orderby'    => 'display_name',
+			'order'      => 'ASC',
+			// A site with hundreds of accounts would otherwise build a select
+			// nobody can use. Ordered by name, so the cut is at least stable.
+			'number'     => 200,
+		] );
+	}
+
+	/** Whether a story may be attributed to this user. */
+	public static function is_valid_author( int $user_id ): bool {
+		return $user_id > 0 && user_can( $user_id, 'edit_posts' );
 	}
 
 	private static function valid_status( $status ) {

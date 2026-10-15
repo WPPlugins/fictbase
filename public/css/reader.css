@@ -619,6 +619,21 @@ body.fictbase-reader-page .fb-reader-footer {
   -webkit-font-smoothing: antialiased;
 }
 
+/* The reader fills whatever container the theme hands it.
+   Several popular classic themes, GeneratePress among them, declare their
+   content wrapper `display: flex`. #fb-reader is then the only flex item, and
+   a flex item with no width shrinks to fit its contents -- so the whole reader
+   sat against the left edge with the rest of the row empty. The blocks below
+   centre themselves within the reader, which meant they were centring inside
+   that shrunken box rather than on the page.
+
+   min-width: 0 is the companion to width: 100%: it lets a long unbroken word
+   or a wide code block wrap instead of forcing the flex item past the row. */
+.fb-reader {
+  width: 100%;
+  min-width: 0;
+}
+
 /* Width variants */
 .fb-reader .fb-reader-content,
 .fb-reader .fb-reader-header,

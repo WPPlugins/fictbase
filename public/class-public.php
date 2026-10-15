@@ -453,6 +453,10 @@ class Fictbase_Public {
 			// has. Switching a default to false here would silently delete the
 			// author box from live chapter pages on upgrade.
 			'show_author_bio'   => true,
+			// On by default for the same reason: Pro sites are showing the
+			// email follow form today, and an update that removed it would
+			// quietly close the only way a reader has to subscribe.
+			'email_subscribe'   => true,
 		] );
 	}
 }

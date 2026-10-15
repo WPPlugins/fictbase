@@ -37,6 +37,10 @@ $subscribed  = isset( $_GET['fb_subscribed'] );  // phpcs:ignore WordPress.Secur
 $sub_error   = isset( $_GET['fb_sub_error'] );   // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 $unsubbed    = isset( $_GET['fb_unsubbed'] );    // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
+// FICTBASE > Settings > Email Notifications. A site that would rather hold no
+// reader email addresses at all switches this off; readers keep the RSS link.
+$follow_form = Fictbase_License::is_pro_active() && ! empty( Fictbase_Public::get_settings()['email_subscribe'] );
+
 $chapter_count = count( $chapters );
 $read_time_total = 0;
 foreach ( $chapters as $ch ) {
@@ -176,14 +180,16 @@ foreach ( $chapters as $ch ) {
 	</div>
 	<?php endif; ?>
 
-	<!-- Email follow widget — only shown when Pro (notifications) is active -->
-	<?php if ( Fictbase_License::is_pro_active() ) : ?>
+	<!-- Email follow widget — needs Pro (notifications) and the setting on.
+	     $unsubbed gets through either way: someone clicking unsubscribe in an
+	     old email is owed the confirmation even once the form itself is gone. -->
+	<?php if ( $follow_form || $unsubbed ) : ?>
 	<div class="fb-follow-widget">
 		<?php if ( $subscribed ) : ?>
 		<p class="fb-follow-widget__success">✓ <?php echo esc_html__( "You're subscribed! We'll email you when new chapters drop.", 'fictbase' ); ?></p>
 		<?php elseif ( $unsubbed ) : ?>
 		<p class="fb-follow-widget__success"><?php echo esc_html__( "You've been unsubscribed.", 'fictbase' ); ?></p>
-		<?php else : ?>
+		<?php elseif ( $follow_form ) : ?>
 		<h3><?php echo esc_html__( 'Get notified when new chapters drop', 'fictbase' ); ?></h3>
 		<p class="fb-follow-widget__sub"><?php echo esc_html__( 'No spam. One email per chapter. Unsubscribe any time.', 'fictbase' ); ?></p>
 		<?php if ( $sub_error ) : ?>

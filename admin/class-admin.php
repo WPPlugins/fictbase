@@ -354,6 +354,14 @@ class Fictbase_Admin {
 			);
 		}
 
+		// Who the story is attributed to. Behind a marker like the rest, and
+		// behind a capability check as well: the field is only rendered for an
+		// administrator, and the model would otherwise take an id posted by
+		// anyone who can reach this handler.
+		if ( isset( $_POST['fb_author_present'] ) && current_user_can( 'manage_options' ) ) {
+			$data['wp_author_id'] = absint( $_POST['wp_author_id'] ?? 0 );
+		}
+
 		$tag_names = null;
 		if ( isset( $_POST['fb_tags_present'] ) ) {
 			$tag_names = Fictbase_Tag::parse_input( $_POST['tags'] ?? '' );
@@ -505,6 +513,16 @@ class Fictbase_Admin {
 		$hide_widget_areas = isset( $_POST['hide_widget_areas'] );
 		$show_author_bio   = isset( $_POST['show_author_bio'] );
 
+		// This one is different: its row is only rendered while Pro is active,
+		// so an absent checkbox does not mean "unticked" -- it usually means the
+		// row was never on the screen. The row carries a marker field, and
+		// without that marker the stored value is carried forward untouched.
+		// Otherwise saving any other setting on a site whose licence had lapsed
+		// would switch the follow form off behind the owner's back.
+		$email_subscribe = isset( $_POST['email_subscribe_shown'] )
+			? isset( $_POST['email_subscribe'] )
+			: ! empty( Fictbase_Public::get_settings()['email_subscribe'] );
+
 		// Every key this option carries is rewritten here, so a key left out of
 		// this array is silently dropped the next time anyone saves settings.
 		update_option( 'fictbase_settings', [
@@ -514,6 +532,7 @@ class Fictbase_Admin {
 			'comments'          => $comments,
 			'hide_widget_areas' => $hide_widget_areas,
 			'show_author_bio'   => $show_author_bio,
+			'email_subscribe'   => $email_subscribe,
 		] );
 
 		wp_safe_redirect( add_query_arg( 'fb_saved', '1', admin_url( 'admin.php?page=fictbase-settings' ) ) );

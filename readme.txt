@@ -4,7 +4,7 @@ Tags: fiction, web-novel, chapters, stories, writing
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 2.10.0
+Stable tag: 2.11.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -156,6 +156,22 @@ The free plugin stores no visitor data and sends nothing anywhere. Licence key v
 5. Custom CSS editor (Pro) — scoped CSS for story listing, story page, and chapter reader
 
 == Changelog ==
+
+= 2.11.0 =
+* New: FICTBASE → Settings → Email Notifications → Follow by Email. Untick it
+  to hide the email sign-up box on every story page and stop chapter emails, so
+  the site collects no reader addresses at all. The RSS link stays, so readers
+  still have a way to follow. On by default, and existing subscribers are kept
+  rather than deleted. Needs the Pro add-on, which is what the sign-up box
+  belongs to.
+* New: an Author card on the story edit screen, so a story can be credited to
+  any user who can write on the site, an Editor included. Previously the byline
+  was fixed to whoever created the story, which on most sites is the
+  administrator account. Only an administrator can change it.
+* Fixed: the reader sat against the left edge of the page on themes whose
+  content wrapper is a flex container, GeneratePress among them, with the rest
+  of the row left empty. Stories, chapters and the story list now fill the
+  width their theme gives them and centre properly.
 
 = 2.10.0 =
 * New: a switch for the author box at the end of each chapter, under FICTBASE →

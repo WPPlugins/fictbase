@@ -33,6 +33,27 @@ $cur_comments = $is_new
 	? Fictbase_Comments::SETTING_INHERIT
 	: Fictbase_Comments::sanitize_setting( $story->comments_enabled ?? '' );
 
+// Only an administrator may reattribute a story. Fictbase_Admin's own
+// ownership check is "an administrator, or the author of this row", so letting
+// anyone else hand a story over would be letting them lock themselves out of
+// it. Shown as a byline credit, which is what it governs.
+$can_set_author = current_user_can( 'manage_options' );
+$author_choices = $can_set_author ? Fictbase_Story::author_choices() : [];
+$cur_author     = $is_new ? get_current_user_id() : (int) $story->wp_author_id;
+
+// The story's current author may not be in that list: an account that has
+// since been demoted or deleted, or one past the 200 the list stops at. The
+// select has to carry it anyway, or saving the story from this screen would
+// silently reattribute it to whichever name happens to sort first.
+if ( $can_set_author && ! in_array( $cur_author, array_map( 'intval', wp_list_pluck( $author_choices, 'ID' ) ), true ) ) {
+	$fb_current = get_userdata( $cur_author );
+	array_unshift( $author_choices, $fb_current ?: (object) [
+		'ID'           => $cur_author,
+		'display_name' => __( '(deleted user)', 'fictbase' ),
+		'user_login'   => '#' . $cur_author,
+	] );
+}
+
 $cur_rating = $is_new
 	? Fictbase_Ratings::default_rating()
 	: Fictbase_Ratings::story_rating( $story );
@@ -216,6 +237,42 @@ $statuses = [
 					<?php endforeach; ?>
 				</div>
 			</div>
+
+			<!-- Author -->
+			<?php if ( $can_set_author ) : ?>
+			<div class="fb-card">
+				<p class="fb-card-title"><?php echo esc_html__( '✍️ Author', 'fictbase' ); ?></p>
+				<p class="fb-hint" style="margin:-8px 0 16px"><?php echo esc_html__( 'Whose name appears on this story and in its RSS feed. Pick the person who actually wrote or edited it rather than leaving it on the account that happened to create the row.', 'fictbase' ); ?></p>
+
+				<?php
+				// Marker, for the same reason as the cards below: the importer
+				// and the REST API also reach Fictbase_Story::update(), and
+				// neither posts this field.
+				?>
+				<input type="hidden" name="fb_author_present" value="1">
+
+				<div class="fb-field">
+					<label class="fb-label" for="fb-author"><?php echo esc_html__( 'Attributed to', 'fictbase' ); ?></label>
+					<select name="wp_author_id" id="fb-author" style="width:100%;max-width:420px;padding:8px">
+						<?php foreach ( $author_choices as $fb_user ) : ?>
+						<option value="<?php echo absint( $fb_user->ID ); ?>" <?php selected( $cur_author, (int) $fb_user->ID ); ?>>
+							<?php
+							printf(
+								/* translators: 1: user display name 2: user login */
+								esc_html__( '%1$s (%2$s)', 'fictbase' ),
+								esc_html( $fb_user->display_name ),
+								esc_html( $fb_user->user_login )
+							);
+							?>
+						</option>
+						<?php endforeach; ?>
+					</select>
+					<p class="fb-hint">
+						<?php echo esc_html__( 'Anyone who can write on this site can be credited, including an Editor. Changing this also moves who may edit the story and its chapters, so an administrator is the only role that can set it.', 'fictbase' ); ?>
+					</p>
+				</div>
+			</div>
+			<?php endif; ?>
 
 			<!-- Rating and content warnings -->
 			<div class="fb-card">
