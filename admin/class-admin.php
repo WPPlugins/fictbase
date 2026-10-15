@@ -503,6 +503,7 @@ class Fictbase_Admin {
 		// Same reasoning as $comments above: the settings screen always renders
 		// this field, so an absent key means the box was unticked.
 		$hide_widget_areas = isset( $_POST['hide_widget_areas'] );
+		$show_author_bio   = isset( $_POST['show_author_bio'] );
 
 		// Every key this option carries is rewritten here, so a key left out of
 		// this array is silently dropped the next time anyone saves settings.
@@ -512,6 +513,7 @@ class Fictbase_Admin {
 			'theme'             => in_array( $theme, $allowed_themes, true )         ? $theme         : 'light',
 			'comments'          => $comments,
 			'hide_widget_areas' => $hide_widget_areas,
+			'show_author_bio'   => $show_author_bio,
 		] );
 
 		wp_safe_redirect( add_query_arg( 'fb_saved', '1', admin_url( 'admin.php?page=fictbase-settings' ) ) );

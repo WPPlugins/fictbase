@@ -29,6 +29,12 @@ $story_url = home_url( '/story/' . $story->slug . '/' );
 $prev_url  = $prev ? home_url( '/story/' . $story->slug . '/chapter/' . $prev->chapter_number . '/' ) : '';
 $next_url  = $next ? home_url( '/story/' . $story->slug . '/chapter/' . $next->chapter_number . '/' ) : '';
 $author    = get_userdata( $story->wp_author_id );
+
+// FICTBASE > Settings > Page Layout. A site whose stories are all published
+// under one house account gets no value from a box repeating that account's
+// name under every chapter, so it can be switched off. On by default: this is
+// what every site already shows.
+$show_author_bio = ! empty( Fictbase_Public::get_settings()['show_author_bio'] );
 ?>
 <div id="fb-reader" class="fb-reader fb-font-medium fb-width-medium fb-theme-light"
 	data-story-id="<?php echo absint( $story->id ); ?>"
@@ -229,7 +235,7 @@ $author    = get_userdata( $story->wp_author_id );
 		</nav>
 
 		<!-- Author bio -->
-		<?php if ( $author ) : ?>
+		<?php if ( $author && $show_author_bio ) : ?>
 		<div class="fb-author-bio">
 			<?php echo get_avatar( $author->ID, 64, '', esc_attr( $author->display_name ), [ 'class' => 'fb-author-bio__avatar' ] ); ?>
 			<div class="fb-author-bio__text">

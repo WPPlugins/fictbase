@@ -297,7 +297,7 @@ class Fictbase_Public {
 	}
 
 	private function get_theme_class(): string {
-		$settings = $this->get_settings();
+		$settings = self::get_settings();
 		return 'fb-theme-' . sanitize_html_class( $settings['theme'] );
 	}
 
@@ -351,7 +351,7 @@ class Fictbase_Public {
 			return $classes;
 		} );
 
-		$settings = $this->get_settings();
+		$settings = self::get_settings();
 
 		if ( ! empty( $settings['hide_widget_areas'] ) ) {
 			// Empty every widget area, for this request only. Themes guard their
@@ -407,7 +407,7 @@ class Fictbase_Public {
 
 	private function enqueue_assets_once() {
 		if ( $this->assets_enqueued ) return;
-		$settings = $this->get_settings();
+		$settings = self::get_settings();
 
 		wp_enqueue_style(  'fictbase-reader', FICTBASE_PLUGIN_URL . 'public/css/reader.css', [], FICTBASE_VERSION );
 		wp_enqueue_script( 'fictbase-reader', FICTBASE_PLUGIN_URL . 'public/js/reader.js',  [], FICTBASE_VERSION, true );
@@ -435,7 +435,12 @@ class Fictbase_Public {
 		$this->assets_enqueued = true;
 	}
 
-	private function get_settings(): array {
+	/**
+	 * Public and static because the views need it too: chapter-single.php asks
+	 * whether to print the author box, and a view included from a method of
+	 * this class should not have to reach through $this to find out.
+	 */
+	public static function get_settings(): array {
 		return wp_parse_args( get_option( 'fictbase_settings', [] ), [
 			'font_size'         => 'medium',
 			'reading_width'     => 'medium',
@@ -444,6 +449,10 @@ class Fictbase_Public {
 			// otherwise print, so it is a deliberate choice and never something
 			// a plugin update does to a live site on the owner's behalf.
 			'hide_widget_areas' => false,
+			// On by default, which is the behaviour every existing site already
+			// has. Switching a default to false here would silently delete the
+			// author box from live chapter pages on upgrade.
+			'show_author_bio'   => true,
 		] );
 	}
 }

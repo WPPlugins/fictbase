@@ -1097,7 +1097,11 @@ details[open] .fb-recap { border-bottom: none; }
 }
 
 @media (max-width: 460px) {
-  .fb-story-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  /* One card per row on a phone. Two 170px columns inside a typical theme's
+     mobile content width left the cover, title, author and blurb fighting
+     each other for space; the card is a reading decision, so it gets the
+     full width. Tablets keep two columns via the 700px rule above. */
+  .fb-story-grid { grid-template-columns: 1fr; gap: 16px; }
   .fictbase-story-page,
   .fictbase-stories-page,
   .fictbase-search-page,

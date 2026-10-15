@@ -11,6 +11,8 @@ $settings = wp_parse_args( get_option( 'fictbase_settings', [] ), [
 	'comments'          => 'closed',
 	// Likewise off: this one removes markup the theme would print.
 	'hide_widget_areas' => false,
+	// On, matching what every site already shows under a chapter.
+	'show_author_bio'   => true,
 ] );
 
 $saved = isset( $_GET['fb_saved'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -103,6 +105,18 @@ $saved = isset( $_GET['fb_saved'] ); // phpcs:ignore WordPress.Security.NonceVer
 					</p>
 					<p class="description">
 						<?php echo esc_html__( 'Your theme stops printing those blocks entirely rather than hiding them, so no empty containers or leftover spacing are left behind.', 'fictbase' ); ?>
+					</p>
+				</td>
+			</tr>
+			<tr>
+				<th scope="row"><?php echo esc_html__( 'Author Box', 'fictbase' ); ?></th>
+				<td>
+					<label>
+						<input type="checkbox" name="show_author_bio" value="1" <?php checked( ! empty( $settings['show_author_bio'] ) ); ?>>
+						<?php echo esc_html__( 'Show the author box at the end of each chapter', 'fictbase' ); ?>
+					</label>
+					<p class="description">
+						<?php echo esc_html__( 'The avatar, name and bio of the story\'s author, printed below the chapter navigation. Untick this if every story is published under the same house account, where the box only repeats itself.', 'fictbase' ); ?>
 					</p>
 				</td>
 			</tr>

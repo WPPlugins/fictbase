@@ -542,6 +542,17 @@ class Fictbase_Comments {
 
 		$count = count( $comments );
 
+		// Comments off and nothing to show. Without this the reader still got
+		// a "Comments" heading with an empty section under it: switching the
+		// setting off removed the form but left the furniture behind, which
+		// reads as a broken page rather than a deliberate choice. A closed
+		// chapter that *does* have a thread still shows it -- taking an
+		// existing discussion away is a different decision.
+		if ( ! $open && ! $count ) {
+			self::$rendering = false;
+			return;
+		}
+
 		// core's comment_form(), wp_list_comments() and comment_reply_link()
 		// all read the global post rather than taking an argument, so it is
 		// swapped for the length of the block and put back after.
