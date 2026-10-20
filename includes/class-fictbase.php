@@ -41,6 +41,12 @@ class Fictbase {
 		if ( is_admin() ) {
 			require_once FICTBASE_PLUGIN_DIR . 'admin/class-admin.php';
 			( new Fictbase_Admin() )->init();
+
+			// Admin-only by nature: it renders a notice and handles two
+			// admin-post submissions. Nothing it registers can fire on a
+			// front-end request.
+			require_once FICTBASE_PLUGIN_DIR . 'includes/class-optin.php';
+			( new Fictbase_Optin() )->init();
 		}
 	}
 

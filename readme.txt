@@ -4,7 +4,7 @@ Tags: fiction, web-novel, chapters, stories, writing
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 2.11.0
+Stable tag: 2.12.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -105,6 +105,30 @@ FICTBASE is built specifically for serialized fiction authors who want the featu
 
 This plugin makes no external HTTP requests of any kind. No data is transmitted to any third-party service. All data (stories, chapters, settings) is stored in your own WordPress database.
 
+== Privacy and external services ==
+
+FICTBASE does not contact any external server on its own. It sends nothing on
+activation, on upgrade, on a schedule, or when a page is viewed.
+
+There is exactly one exception, and it only happens if you ask for it. On the
+FICTBASE admin screens you may see a box inviting you to leave your email
+address for setup tips and release notes. The field starts empty and is never
+pre-filled. If, and only if, you type an address and press the button, the
+following is sent to fictbase.com:
+
+* the email address you typed
+* this site's address (home_url)
+* the FICTBASE version you are running
+
+That is the whole payload. It is used to email you setup tips and release
+notes, and nothing else. We do not sell or share it. You can dismiss the box
+permanently with "No thanks, do not ask again", and no request is ever made.
+
+To stop receiving mail later, use the unsubscribe link in any email we send, or
+ask us at https://fictbase.com/support and we will delete the address.
+
+Service: fictbase.com. Privacy policy: https://fictbase.com/privacy
+
 == Installation ==
 
 1. Upload the `fictbase` folder to `/wp-content/plugins/`
@@ -147,6 +171,14 @@ Yes, and the two are independent. Under **FICTBASE → Settings → Page Layout*
 = Is this GDPR-friendly? =
 The free plugin stores no visitor data and sends nothing anywhere. Licence key validation is performed by the separate Pro add-on, not by this plugin. Pro's email subscriber feature stores email addresses in your own WordPress database.
 
+= Does this plugin send my data anywhere? =
+
+Not unless you ask it to. Out of the box FICTBASE makes no outbound requests at
+all. The only one it can make is the email opt-in box on the FICTBASE admin
+screens, which sends your address, your site address and the plugin version to
+fictbase.com after you type an address and press the button. Dismiss the box
+and nothing is ever sent. See "Privacy and external services" above.
+
 == Screenshots ==
 
 1. Story management dashboard — create and manage all your stories in one place
@@ -156,6 +188,13 @@ The free plugin stores no visitor data and sends nothing anywhere. Licence key v
 5. Custom CSS editor (Pro) — scoped CSS for story listing, story page, and chapter reader
 
 == Changelog ==
+
+= 2.12.0 =
+* New: an optional email opt-in box on the FICTBASE admin screens. Leave your
+  address and you will get setup tips and a note when a release changes
+  something that matters. The field starts empty, nothing is sent unless you
+  submit it, and "No thanks, do not ask again" stops it for good. See the new
+  "Privacy and external services" section for exactly what is sent.
 
 = 2.11.0 =
 * New: FICTBASE → Settings → Email Notifications → Follow by Email. Untick it
