@@ -32,6 +32,11 @@ class Fictbase {
 		( new Fictbase_Search() )->init();
 		( new Fictbase_Comments() )->init();
 
+		// Before `fictbase_loaded`: Pro checks for this class to decide whether
+		// to register its own unsubscribe handler, so it has to exist by then.
+		require_once FICTBASE_PLUGIN_DIR . 'includes/class-unsubscribe.php';
+		( new Fictbase_Unsubscribe() )->init();
+
 		// Allow Pro plugin to hook in after core classes are loaded.
 		do_action( 'fictbase_loaded' );
 

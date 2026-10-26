@@ -4,7 +4,7 @@ Tags: fiction, web-novel, chapters, stories, writing
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 2.13.0
+Stable tag: 2.14.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -190,6 +190,14 @@ and nothing is ever sent. See "Privacy and external services" above.
 5. Custom CSS editor (Pro) — scoped CSS for story listing, story page, and chapter reader
 
 == Changelog ==
+
+= 2.14.0 =
+* Fixed: unsubscribe links from chapter emails now keep working even if the Pro
+  add-on is switched off. Honouring an unsubscribe is not an optional extra, so
+  the free plugin handles it, and the reader lands back on the story with a
+  message confirming they are off the list instead of on a blank home page.
+* Added: `fictbase_subscriber_unsubscribed` fires with the address and the story
+  id, so a site can keep an outside mailing list in step.
 
 = 2.13.0 =
 * Changed: following a story by email now takes two steps. The reader types an
