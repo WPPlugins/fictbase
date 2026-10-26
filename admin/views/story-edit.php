@@ -225,8 +225,17 @@ $statuses = [
 						<input type="radio" id="fb-status-<?php echo esc_attr( $val ); ?>"
 							name="story_status" value="<?php echo esc_attr( $val ); ?>"
 							<?php checked( $cur_status, $val ); ?>>
+						<?php
+						// Set unconditionally as custom properties and let CSS apply them on
+						// :checked. This used to print the colours inline only on the selected
+						// option, via `selected( ... ) ? print( ... )` -- but selected() echoes
+						// by default, so it emitted ` selected="selected"` *inside* the style
+						// attribute, closing it early. The markup was malformed and the colour
+						// never applied. Doing it in CSS also means the highlight follows a
+						// click immediately instead of waiting for a save and reload.
+						?>
 						<label class="fb-status-label" for="fb-status-<?php echo esc_attr( $val ); ?>"
-							style="<?php selected( $cur_status, $val ) ? print( 'border-color:' . esc_attr( $info['color'] ) . ';background:' . esc_attr( $info['bg'] ) . ';' ) : ''; ?>">
+							style="--fb-status-color:<?php echo esc_attr( $info['color'] ); ?>;--fb-status-bg:<?php echo esc_attr( $info['bg'] ); ?>;">
 							<span class="fb-status-icon"><?php echo esc_html( $info['icon'] ); ?></span>
 							<span class="fb-status-text">
 								<strong><?php echo esc_html( $info['label'] ); ?></strong>

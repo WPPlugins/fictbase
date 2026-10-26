@@ -4,7 +4,7 @@ Tags: fiction, web-novel, chapters, stories, writing
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 2.14.0
+Stable tag: 2.14.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -190,6 +190,20 @@ and nothing is ever sent. See "Privacy and external services" above.
 5. Custom CSS editor (Pro) — scoped CSS for story listing, story page, and chapter reader
 
 == Changelog ==
+
+= 2.14.1 =
+* Fixed: picking a Content Rating in the story editor looked like it had not
+  registered. The choice was saving correctly and showing on the story page the
+  whole time, but the selected card was styled only in bold, on text that was
+  already bold, so there was nothing on screen to see. The selected rating now
+  gets a coloured border and background, like the content warnings do.
+* Fixed: the Publication Status cards had the same problem for a different
+  reason. The selected one was coloured by an inline style built with a
+  function that prints its own output, which closed the style attribute early
+  and threw the colours away. Status now highlights too, and it follows your
+  click straight away instead of waiting for a save.
+* Fixed: ratings and statuses now show a focus ring when you move through them
+  with a keyboard.
 
 = 2.14.0 =
 * Fixed: unsubscribe links from chapter emails now keep working even if the Pro
