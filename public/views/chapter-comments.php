@@ -55,6 +55,7 @@
 	if ( $open ) {
 		comment_form( [
 			'title_reply'         => __( 'Leave a comment', 'fictbase' ),
+			/* translators: %s: name of the commenter being replied to */
 			'title_reply_to'      => __( 'Reply to %s', 'fictbase' ),
 			'cancel_reply_link'   => __( 'Cancel reply', 'fictbase' ),
 			'label_submit'        => __( 'Post comment', 'fictbase' ),

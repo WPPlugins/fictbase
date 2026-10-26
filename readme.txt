@@ -4,7 +4,7 @@ Tags: fiction, web-novel, chapters, stories, writing
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 2.12.0
+Stable tag: 2.13.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -127,7 +127,9 @@ permanently with "No thanks, do not ask again", and no request is ever made.
 To stop receiving mail later, use the unsubscribe link in any email we send, or
 ask us at https://fictbase.com/support and we will delete the address.
 
-Service: fictbase.com. Privacy policy: https://fictbase.com/privacy
+Service: fictbase.com
+Privacy policy: https://fictbase.com/privacy
+Terms of use: https://fictbase.com/terms
 
 == Installation ==
 
@@ -188,6 +190,20 @@ and nothing is ever sent. See "Privacy and external services" above.
 5. Custom CSS editor (Pro) — scoped CSS for story listing, story page, and chapter reader
 
 == Changelog ==
+
+= 2.13.0 =
+* Changed: following a story by email now takes two steps. The reader types an
+  address, we email that address one link, and only a click on that link adds
+  them to the list. Until then nothing is sent to them and the writer's
+  Subscribers screen shows the sign-up as "Pending". An address nobody confirms
+  is deleted after seven days. This stops anyone putting a stranger's address
+  on a writer's list, which is both unkind to the stranger and what gets a
+  writer's mail marked as spam. People who subscribed before this release stay
+  subscribed; nothing is reset. Needs Pro 1.3.0.
+* Fixed: the unsubscribe link in chapter emails did nothing. Its handler was
+  only registered in the admin, and the link lands on the front end, so a
+  reader who clicked it stayed on the list. Anyone who tried to leave a list
+  and could not, can now.
 
 = 2.12.0 =
 * New: an optional email opt-in box on the FICTBASE admin screens. Leave your

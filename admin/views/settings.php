@@ -145,7 +145,7 @@ $saved = isset( $_GET['fb_saved'] ); // phpcs:ignore WordPress.Security.NonceVer
 						<?php echo esc_html__( 'Shows the sign-up box on every story page and emails your subscribers when you publish a chapter. Untick it to collect no reader email addresses at all; readers can still follow any story with the RSS link.', 'fictbase' ); ?>
 					</p>
 					<p class="description">
-						<?php echo esc_html__( 'Existing subscribers are kept, not deleted, and no further emails are sent while this is off.', 'fictbase' ); ?>
+						<?php echo esc_html__( 'Readers confirm by clicking a link we email them, so nobody can be signed up by someone else. Existing subscribers are kept, not deleted, and no further emails are sent while this is off.', 'fictbase' ); ?>
 					</p>
 				</td>
 			</tr>

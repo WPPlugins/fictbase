@@ -152,12 +152,16 @@ class Fictbase_Activator {
   UNIQUE KEY license_key (license_key)
 ) $charset;" );
 
+		// confirmed defaults to 0: sign-up is double opt-in, and a row only
+		// counts as a subscriber once the reader has clicked the link in the
+		// confirmation email. Rows written before 2.13.0 are already 1 and
+		// are left alone -- those people did opt in, under the old flow.
 		dbDelta( "CREATE TABLE {$wpdb->prefix}fictbase_subscribers (
   id          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   story_id    BIGINT UNSIGNED NOT NULL,
   email       VARCHAR(255) NOT NULL,
   token       VARCHAR(64) NOT NULL DEFAULT '',
-  confirmed   TINYINT(1) NOT NULL DEFAULT 1,
+  confirmed   TINYINT(1) NOT NULL DEFAULT 0,
   created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY  (id),
   UNIQUE KEY story_email (story_id, email),

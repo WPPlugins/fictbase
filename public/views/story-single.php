@@ -33,9 +33,19 @@ $continue_url = $bookmark
 	? home_url( '/story/' . $story->slug . '/chapter/' . $bookmark->chapter_number . '/' )
 	: '';
 
-$subscribed  = isset( $_GET['fb_subscribed'] );  // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-$sub_error   = isset( $_GET['fb_sub_error'] );   // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-$unsubbed    = isset( $_GET['fb_unsubbed'] );    // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+// Sign-up is double opt-in, so a form post ends in "check your email"
+// ($sub_pending) and the list only grows when the link is clicked
+// ($confirmed). $subscribed is the old one-step flag, kept separate on
+// purpose: Pro sets it only in versions that subscribe in one step and send
+// no confirmation email, so it must never show the "check your email"
+// message -- there would be no email to check. It also covers a link already
+// sitting in someone's history.
+$sub_pending   = isset( $_GET['fb_sub_pending'] );   // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+$confirmed     = isset( $_GET['fb_confirmed'] );     // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+$confirm_error = isset( $_GET['fb_confirm_error'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+$subscribed    = isset( $_GET['fb_subscribed'] );    // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+$sub_error     = isset( $_GET['fb_sub_error'] );     // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+$unsubbed      = isset( $_GET['fb_unsubbed'] );      // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
 // FICTBASE > Settings > Email Notifications. A site that would rather hold no
 // reader email addresses at all switches this off; readers keep the RSS link.
@@ -181,19 +191,27 @@ foreach ( $chapters as $ch ) {
 	<?php endif; ?>
 
 	<!-- Email follow widget — needs Pro (notifications) and the setting on.
-	     $unsubbed gets through either way: someone clicking unsubscribe in an
-	     old email is owed the confirmation even once the form itself is gone. -->
-	<?php if ( $follow_form || $unsubbed ) : ?>
+	     The confirm and unsubscribe outcomes get through either way: someone
+	     clicking a link in an old email is owed an answer even once the form
+	     itself is gone. -->
+	<?php if ( $follow_form || $unsubbed || $confirmed || $confirm_error ) : ?>
 	<div class="fb-follow-widget">
-		<?php if ( $subscribed ) : ?>
+		<?php if ( $confirmed ) : ?>
 		<p class="fb-follow-widget__success">✓ <?php echo esc_html__( "You're subscribed! We'll email you when new chapters drop.", 'fictbase' ); ?></p>
 		<?php elseif ( $unsubbed ) : ?>
 		<p class="fb-follow-widget__success"><?php echo esc_html__( "You've been unsubscribed.", 'fictbase' ); ?></p>
+		<?php elseif ( $sub_pending ) : ?>
+		<p class="fb-follow-widget__success"><?php echo esc_html__( 'Almost there. Check your email and click the link to confirm. Nothing is sent until you do.', 'fictbase' ); ?></p>
+		<?php elseif ( $subscribed ) : ?>
+		<p class="fb-follow-widget__success">✓ <?php echo esc_html__( "You're subscribed! We'll email you when new chapters drop.", 'fictbase' ); ?></p>
 		<?php elseif ( $follow_form ) : ?>
 		<h3><?php echo esc_html__( 'Get notified when new chapters drop', 'fictbase' ); ?></h3>
 		<p class="fb-follow-widget__sub"><?php echo esc_html__( 'No spam. One email per chapter. Unsubscribe any time.', 'fictbase' ); ?></p>
 		<?php if ( $sub_error ) : ?>
 		<p class="fb-follow-widget__error"><?php echo esc_html__( 'Invalid email address. Please try again.', 'fictbase' ); ?></p>
+		<?php endif; ?>
+		<?php if ( $confirm_error ) : ?>
+		<p class="fb-follow-widget__error"><?php echo esc_html__( 'That confirmation link has expired or has already been used. Sign up again below.', 'fictbase' ); ?></p>
 		<?php endif; ?>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="fb-follow-form">
 			<input type="hidden" name="action"   value="fictbase_subscribe">
@@ -203,6 +221,8 @@ foreach ( $chapters as $ch ) {
 				placeholder="<?php echo esc_attr__( 'your@email.com', 'fictbase' ); ?>" required>
 			<button type="submit" class="fb-btn fb-btn--primary"><?php echo esc_html__( 'Follow', 'fictbase' ); ?></button>
 		</form>
+		<?php elseif ( $confirm_error ) : ?>
+		<p class="fb-follow-widget__error"><?php echo esc_html__( 'That confirmation link has expired or has already been used.', 'fictbase' ); ?></p>
 		<?php endif; ?>
 	</div>
 	<?php endif; ?>
