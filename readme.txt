@@ -4,7 +4,7 @@ Tags: fiction, web-novel, chapters, stories, writing
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 2.14.1
+Stable tag: 2.15.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -190,6 +190,22 @@ and nothing is ever sent. See "Privacy and external services" above.
 5. Custom CSS editor (Pro) — scoped CSS for story listing, story page, and chapter reader
 
 == Changelog ==
+
+= 2.15.0 =
+* New: Export / Import, under the FICTBASE menu. Download every story and
+  chapter on your site as one file, and upload that file on another site to
+  copy them across. Genres, tags, drafts and scheduled chapters all travel with
+  it. WordPress's own Tools -> Export never contained your stories, because
+  FICTBASE keeps them in its own database tables rather than as posts, so a
+  writer who moved host the usual way arrived with an empty library. This is
+  the export the plugin has always told you to take before uninstalling.
+  Subscribers, bookmarks, view counts and purchases are deliberately left out:
+  those are your readers' own records, and their email addresses do not belong
+  in a file anyone can download. Importing only ever adds, so nothing on the
+  receiving site is overwritten, and your subscribers are not emailed about
+  chapters that arrive by import.
+* Fixed: 34 pieces of text in the admin screens could not be translated,
+  because the translation template had not been rebuilt since they were added.
 
 = 2.14.1 =
 * Fixed: picking a Content Rating in the story editor looked like it had not
@@ -546,6 +562,9 @@ folded into this release.
 * Plugin settings: font size, reading width, theme
 
 == Upgrade Notice ==
+
+= 2.15.0 =
+Adds Export / Import. You can now download every story and chapter as one file, and upload that file on another site to copy them across. WordPress's own Tools -> Export never included your stories. Take an export before you move host or uninstall.
 
 = 2.2.0 =
 Security release. Updates license storage to use HMAC signatures to prevent database tampering. Recommended for all users.

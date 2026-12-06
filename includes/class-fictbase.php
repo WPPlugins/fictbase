@@ -50,6 +50,9 @@ class Fictbase {
 			// Admin-only by nature: it renders a notice and handles two
 			// admin-post submissions. Nothing it registers can fire on a
 			// front-end request.
+			require_once FICTBASE_PLUGIN_DIR . 'includes/class-export.php';
+			( new Fictbase_Export() )->init();
+
 			require_once FICTBASE_PLUGIN_DIR . 'includes/class-optin.php';
 			( new Fictbase_Optin() )->init();
 		}

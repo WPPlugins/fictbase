@@ -145,6 +145,7 @@ class Fictbase_Admin {
 		add_submenu_page( 'fictbase', __( 'Genres',          'fictbase' ), __( 'Genres',          'fictbase' ), 'manage_options', 'fictbase-genres',          [ $this, 'page_genres'          ] );
 		add_submenu_page( 'fictbase', __( 'Tags',            'fictbase' ), __( 'Tags',            'fictbase' ), 'manage_options', 'fictbase-tags',            [ $this, 'page_tags'            ] );
 		add_submenu_page( 'fictbase', __( 'Settings',        'fictbase' ), __( 'Settings',        'fictbase' ), 'manage_options', 'fictbase-settings',        [ $this, 'page_settings'        ] );
+		add_submenu_page( 'fictbase', __( 'Export / Import', 'fictbase' ), __( 'Export / Import', 'fictbase' ), 'manage_options', 'fictbase-export',          [ $this, 'page_export'          ] );
 		add_submenu_page( 'fictbase', __( 'License',         'fictbase' ), __( 'License ✦',       'fictbase' ), 'manage_options', 'fictbase-license',         [ $this, 'page_license'         ] );
 		add_submenu_page( 'fictbase', __( 'Getting Started', 'fictbase' ), __( 'Getting Started', 'fictbase' ), 'manage_options', 'fictbase-getting-started', [ $this, 'page_getting_started' ] );
 		// Pro plugin registers its own menu items here.
@@ -265,6 +266,13 @@ class Fictbase_Admin {
 			wp_die( esc_html__( 'You do not have permission to access this page.', 'fictbase' ) );
 		}
 		include FICTBASE_PLUGIN_DIR . 'admin/views/license.php';
+	}
+
+	public function page_export() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You do not have permission to access this page.', 'fictbase' ) );
+		}
+		include FICTBASE_PLUGIN_DIR . 'admin/views/export.php';
 	}
 
 	public function page_getting_started() {
